@@ -290,7 +290,7 @@
   <v-dialog v-model="deleteFileDialog.value" max-width="500" persistent>
     <v-card
       class="pa-0"
-      :title="deleteFileDialog.paths.length > 1 ? `${$t('delete')} - ${deleteFileDialog.paths.length} ${$t('items selected')}` : `${$t('delete')} - ${deleteFileDialog.path}`"
+      :title="deleteFileDialog.paths.length > 1 ? `${$t('delete')} - ${deleteFileDialog.paths.length} ${$t('items selected')}` : `${$t('delete')} - ${deleteFileDialog.paths[0]}`"
       prepend-icon="mdi-delete"
     >
       <v-card-text>
@@ -542,11 +542,11 @@
         <template #prepend><v-icon>mdi-download</v-icon></template>
         <v-list-item-title>{{ $t('download') }}</v-list-item-title>
       </v-list-item>
-      <v-list-item v-if="contextIsDirectories" @click="calculateSize(multiSelected ? selectedItems : contextMenu.item)" density="compact">
+      <v-list-item v-if="contextMenu.item && contextMenu.item.type === 'directory'" @click="calculateDirectorySize(contextMenu.item)" density="compact" :disabled="multiSelected">
         <template #prepend><v-icon>mdi-calculator</v-icon></template>
         <v-list-item-title>{{ $t('calculate directory size') }}</v-list-item-title>
       </v-list-item>
-      <v-list-item v-if="contextIsDirectories" @click="addAsBookmark(multiSelected ? selectedItems : contextMenu.item)" density="compact">
+      <v-list-item v-if="contextMenu.item && contextMenu.item.type === 'directory'" @click="addDirectoryAsBookmark(contextMenu.item)" density="compact" :disabled="multiSelected">
         <template #prepend><v-icon>mdi-bookmark-plus</v-icon></template>
         <v-list-item-title>{{ $t('add as bookmark') }}</v-list-item-title>
       </v-list-item>
@@ -586,7 +586,7 @@ import { ref, computed, watch, onMounted, reactive, onBeforeUnmount, onUnmounted
 import { useI18n } from 'vue-i18n';
 import { useOverlay } from '@/composables/useOverlay';
 import { useApi } from '@/composables/useApi';
-import { showSnackbarError, showSnackbarSuccess, showSnackbarWarning } from '@/composables/snackbar';
+import { showSnackbarError, showSnackbarSuccess } from '@/composables/snackbar';
 import FileEditDialog from '@/components/fileEditDialog.vue';
 import fsNavigatorDialog from '@/components/fsNavigatorDialog.vue';
 import fsOperationsDialog from '@/components/fsOperationsDialog.vue';
@@ -608,9 +608,6 @@ const anchorPath = ref(null);
 const selectedItems = computed(() => items.value.filter((i) => selectedPaths.value.includes(i.path)));
 const multiSelected = computed(() => selectedItems.value.length > 1);
 const activeItem = computed(() => (selectedItems.value.length === 1 ? selectedItems.value[0] : null));
-const contextIsDirectories = computed(() =>
-  multiSelected.value ? selectedItems.value.every((i) => i.type === 'directory') : contextMenu.item?.type === 'directory',
-);
 const dragOverTable = ref(false);
 const dragCounter = ref(0);
 const { overlay } = useOverlay();
@@ -624,7 +621,6 @@ const allOperationsDialogVisible = ref(false);
 const includeHiddenFiles = ref(false);
 const deleteFileDialog = reactive({
   value: false,
-  path: null,
   paths: [],
   pathType: '',
   recursive: false,
@@ -653,14 +649,12 @@ const createFileDialog = reactive({
 });
 const setChmodDialog = reactive({
   value: false,
-  path: '',
   paths: [],
   permissions: '777',
   recursive: false,
 });
 const setChownDialog = reactive({
   value: false,
-  path: '',
   paths: [],
   userddsel: 'mos',
   userdd: ['mos', 'root', 'custom'],
@@ -754,64 +748,25 @@ const loadPath = async (path = '/') => {
   }
 };
 
-const deleteFile = async (path, force = false, recursive = false, { batch = false } = {}) => {
-  const payload = { path: path, force: force, recursive: recursive };
+const deleteFile = async (paths, force = false, recursive = false) => {
+  const payload = { path: paths, force: force, recursive: recursive };
   try {
     await call('/api/v1/mos/delete', {
       method: 'POST',
       body: payload,
       errorLabel: t('file could not be deleted'),
-      showError: !batch,
-      successLabel: batch ? undefined : t('successfully deleted'),
-      showOverlay: !batch,
+      successLabel: paths.length > 1 ? t('items successfully deleted', paths.length) : t('successfully deleted'),
     });
-    return true;
+    reload();
   } catch (e) {
-    return false;
   } finally {
-    if (!batch) {
-      reload();
-      clearDeleteDialog();
-    }
+    clearDeleteDialog();
   }
 };
 
 const confirmDelete = () => {
-  const { path, paths, force, recursive } = deleteFileDialog;
-  if (paths.length > 1) return deleteMultipleFiles(paths, force, recursive);
-  return deleteFile(path, force, recursive);
-};
-
-// Runs fn sequentially for every entry with the overlay shown; returns the number of failures
-const runBatch = async (entries, fn) => {
-  overlay.value = true;
-  let failed = 0;
-  try {
-    for (const entry of entries) {
-      if (!(await fn(entry))) failed++;
-    }
-  } finally {
-    overlay.value = false;
-  }
-  return failed;
-};
-
-const reportBatch = (total, failed, successKey, failKey) => {
-  const ok = total - failed;
-  if (failed === 0) showSnackbarSuccess(t(successKey, ok));
-  else showSnackbarWarning(`${t(successKey, ok)}, ${t(failKey, failed)}`);
-};
-
-const deleteMultipleFiles = async (paths, force = false, recursive = false) => {
-  deleteFileDialog.value = false;
-  let failed = 0;
-  try {
-    failed = await runBatch(paths, (path) => deleteFile(path, force, recursive, { batch: true }));
-  } finally {
-    clearDeleteDialog();
-  }
-  reportBatch(paths.length, failed, 'items successfully deleted', 'items could not be deleted');
-  reload();
+  const { paths, force, recursive } = deleteFileDialog;
+  return deleteFile(paths, force, recursive);
 };
 
 const createFolder = async (path, folderName, user = '500', group = '500', permissions = '777') => {
@@ -864,80 +819,56 @@ const createFile = async (path, fileName, content = '', user = '500', group = '5
   }
 };
 
-const setChmod = async (path, permissions = '777', recursive = false, { batch = false } = {}) => {
-  if (!path || path.trim() === '') {
+const setChmod = async (paths, permissions = '777', recursive = false) => {
+  if (!paths || paths.length === 0) {
     showSnackbarError(t('path cannot be empty'));
-    return false;
+    return;
   }
-  const payload = { path: path, permissions: permissions, recursive: recursive };
+  const payload = { path: paths, permissions: permissions, recursive: recursive };
 
   try {
     await call('/api/v1/mos/chmod', {
       method: 'POST',
       body: payload,
       errorLabel: t('permissions could not be set'),
-      showError: !batch,
-      successLabel: batch ? undefined : t('permissions successfully set'),
-      showOverlay: !batch,
+      successLabel: paths.length > 1 ? t('items permissions set', paths.length) : t('permissions successfully set'),
     });
-    if (!batch) reload();
-    return true;
+    reload();
   } catch (e) {
-    return false;
   } finally {
-    if (!batch) setChmodDialog.value = false;
+    setChmodDialog.value = false;
   }
-};
-
-const setChmodMultiple = async (paths, permissions = '777', recursive = false) => {
-  setChmodDialog.value = false;
-  const failed = await runBatch(paths, (path) => setChmod(path, permissions, recursive, { batch: true }));
-  reportBatch(paths.length, failed, 'items permissions set', 'items permissions could not be set');
-  reload();
 };
 
 const confirmChmod = () => {
-  const { path, paths, permissions, recursive } = setChmodDialog;
-  if (paths.length > 1) return setChmodMultiple(paths, permissions, recursive);
-  return setChmod(path, permissions, recursive);
+  const { paths, permissions, recursive } = setChmodDialog;
+  return setChmod(paths, permissions, recursive);
 };
 
-const setChown = async (path, user = '500', group = '500', recursive = false, { batch = false } = {}) => {
-  if (!path || path.trim() === '') {
+const setChown = async (paths, user = '500', group = '500', recursive = false) => {
+  if (!paths || paths.length === 0) {
     showSnackbarError(t('path cannot be empty'));
-    return false;
+    return;
   }
-  const payload = { path: path, user: user, group: group, recursive: recursive };
+  const payload = { path: paths, user: user, group: group, recursive: recursive };
 
   try {
     await call('/api/v1/mos/chown', {
       method: 'POST',
       body: payload,
       errorLabel: t('ownership could not be set'),
-      showError: !batch,
-      successLabel: batch ? undefined : t('ownership successfully set'),
-      showOverlay: !batch,
+      successLabel: paths.length > 1 ? t('items ownership set', paths.length) : t('ownership successfully set'),
     });
-    if (!batch) reload();
-    return true;
+    reload();
   } catch (e) {
-    return false;
   } finally {
-    if (!batch) setChownDialog.value = false;
+    setChownDialog.value = false;
   }
 };
 
-const setChownMultiple = async (paths, user = '500', group = '500', recursive = false) => {
-  setChownDialog.value = false;
-  const failed = await runBatch(paths, (path) => setChown(path, user, group, recursive, { batch: true }));
-  reportBatch(paths.length, failed, 'items ownership set', 'items ownership could not be set');
-  reload();
-};
-
 const confirmChown = () => {
-  const { path, paths, user, group, recursive } = setChownDialog;
-  if (paths.length > 1) return setChownMultiple(paths, user, group, recursive);
-  return setChown(path, user, group, recursive);
+  const { paths, user, group, recursive } = setChownDialog;
+  return setChown(paths, user, group, recursive);
 };
 
 const startFileOperation = async (operation, source, destination, onConflict = 'fail') => {
@@ -1206,7 +1137,6 @@ const openDeleteFileDialog = (itemOrItems) => {
   const list = (Array.isArray(itemOrItems) ? itemOrItems : [itemOrItems]).filter(Boolean);
   if (list.length === 0) return;
   deleteFileDialog.value = true;
-  deleteFileDialog.path = list[0].path;
   deleteFileDialog.paths = list.map((i) => i.path);
   deleteFileDialog.pathType = list.some((i) => i.type === 'directory') ? 'directory' : list[0].type;
   deleteFileDialog.recursive = false;
@@ -1214,7 +1144,6 @@ const openDeleteFileDialog = (itemOrItems) => {
 };
 const clearDeleteDialog = () => {
   deleteFileDialog.value = false;
-  deleteFileDialog.path = null;
   deleteFileDialog.paths = [];
   deleteFileDialog.pathType = '';
   deleteFileDialog.recursive = false;
@@ -1253,7 +1182,6 @@ const openChModDialog = (itemOrItems) => {
   const list = toList(itemOrItems);
   if (list.length === 0) return;
   setChmodDialog.value = true;
-  setChmodDialog.path = list[0].path;
   setChmodDialog.paths = list.map((i) => i.path);
   setChmodDialog.permissions = commonValue(list, (i) => i.permissions.octal) ?? '';
   setChmodDialog.recursive = false;
@@ -1263,7 +1191,6 @@ const openChOwnDialog = (itemOrItems) => {
   if (list.length === 0) return;
   const owner = commonValue(list, (i) => i.permissions.owner);
   setChownDialog.value = true;
-  setChownDialog.path = list[0].path;
   setChownDialog.paths = list.map((i) => i.path);
   setChownDialog.userddsel = owner === 'mos' ? 'mos' : owner === 'root' ? 'root' : 'custom';
   setChownDialog.user = owner === 'mos' ? '500' : owner === 'root' ? '0' : '';
@@ -1289,15 +1216,8 @@ const openAllOperationsDialog = () => {
   allOperationsDialogVisible.value = true;
 };
 
-const calculateSize = (itemOrItems) => {
-  const dirs = toList(itemOrItems).filter((i) => i.type === 'directory');
-  if (dirs.length === 0) return;
-  if (dirs.length > 1) return calculateMultipleDirectorySizes(dirs);
-  return calculateDirectorySize(dirs[0]);
-};
-
-const calculateDirectorySize = async (item, { batch = false } = {}) => {
-  if (item.type !== 'directory') return false;
+const calculateDirectorySize = async (item) => {
+  if (item.type !== 'directory') return;
 
   try {
     item.calculating = true;
@@ -1305,26 +1225,16 @@ const calculateDirectorySize = async (item, { batch = false } = {}) => {
       method: 'POST',
       body: { path: item.path },
       errorLabel: t('error calculating directory size'),
-      showError: !batch,
-      successLabel: batch ? undefined : t('directory size calculated'),
+      successLabel: t('directory size calculated'),
       showOverlay: false,
     });
 
     if (data) {
       item.calculated_size_human = data.size_human;
     }
-    return true;
-  } catch (e) {
-    return false;
   } finally {
     item.calculating = false;
   }
-};
-
-const calculateMultipleDirectorySizes = async (items) => {
-  const results = await Promise.all(items.map((item) => calculateDirectorySize(item, { batch: true })));
-  const failed = results.filter((ok) => !ok).length;
-  reportBatch(items.length, failed, 'items size calculated', 'items size could not be calculated');
 };
 
 const openContextMenu = (e, item) => {
@@ -1394,51 +1304,28 @@ const onBookmarksReordered = async () => {
   }
 };
 
-const addAsBookmark = (itemOrItems) => {
-  const dirs = toList(itemOrItems).filter((i) => i.type === 'directory');
-  if (dirs.length === 0) return;
-  if (dirs.length > 1) return addMultipleDirectoriesAsBookmarks(dirs);
-  return addDirectoryAsBookmark(dirs[0]);
-};
+const addDirectoryAsBookmark = async (item) => {
+  if (!item || item.type !== 'directory') return;
 
-const addDirectoryAsBookmark = async (item, { batch = false } = {}) => {
   const bookmarkName = item.path.split('/').filter(Boolean).pop() || 'Bookmark';
   const payload = { name: bookmarkName, path: item.path };
-  if (!batch) bookmarksSidePanel.loading = true;
+  bookmarksSidePanel.loading = true;
 
   try {
     await call('/api/v1/mos/fsnavigator/bookmarks', {
       method: 'PUT',
       body: payload,
-      successLabel: batch ? undefined : t('bookmark created successfully'),
+      successLabel: t('bookmark created successfully'),
       errorLabel: t('bookmark could not be created'),
-      showError: !batch,
-      showOverlay: !batch,
     });
 
-    if (!batch) await loadBookmarks();
-    return true;
-  } catch (e) {
-    if (!batch) {
-      const [userMessage, apiErrorMessage] = String(e?.message || e).split('|$|');
-      showSnackbarError(userMessage, apiErrorMessage);
-    }
-    return false;
-  } finally {
-    if (!batch) bookmarksSidePanel.loading = false;
-  }
-};
-
-const addMultipleDirectoriesAsBookmarks = async (items) => {
-  bookmarksSidePanel.loading = true;
-  let failed = 0;
-  try {
-    failed = await runBatch(items, (item) => addDirectoryAsBookmark(item, { batch: true }));
     await loadBookmarks();
+  } catch (e) {
+    const [userMessage, apiErrorMessage] = String(e?.message || e).split('|$|');
+    showSnackbarError(userMessage, apiErrorMessage);
   } finally {
     bookmarksSidePanel.loading = false;
   }
-  reportBatch(items.length, failed, 'items bookmarked', 'items could not be bookmarked');
 };
 </script>
 
