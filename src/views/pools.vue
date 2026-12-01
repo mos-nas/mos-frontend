@@ -3017,9 +3017,11 @@ const unmountPool = async (pool) => {
 };
 
 const mountPool = async (pool) => {
+  const payload = pool.type === 'nonraid' ? { mount_missing: true } : {};
   try {
     await call(`/api/v1/pools/${pool.id}/mount`, {
       method: 'POST',
+      body: payload,
       errorLabel: t('pool could not be mounted'),
       successLabel: t('pool mounted successfully'),
     });
