@@ -664,6 +664,7 @@
         <v-switch v-model="createPoolDialog.automount" :label="$t('automount')" hide-details density="compact" color="green" inset />
         <v-switch v-model="createPoolDialog.format" :label="$t('format')" hide-details density="compact" color="red" inset />
         <v-switch v-model="createPoolDialog.shared" :label="$t('shared')" hide-details density="compact" color="green" inset />
+        <v-switch v-if="createPoolDialog.type === 'nonraid'" v-model="createPoolDialog.parity_valid" :label="$t('parity already valid')" hide-details density="compact" color="green" inset />        
         <v-switch v-model="createPoolDialog.encrypted" :label="$t('encrypt')" density="compact" color="red" inset />
         <v-text-field v-if="createPoolDialog.encrypted" v-model="createPoolDialog.passphrase" :label="$t('passphrase')" type="password" :rules="[(v) => !!v || $t('passphrase is required')]" />
         <v-switch v-if="createPoolDialog.encrypted" v-model="createPoolDialog.create_keyfile" :label="$t('create keyfile')" hide-details density="compact" color="red" inset />
@@ -2825,6 +2826,7 @@ const createPoolNonRaid = async () => {
     filesystem: createPoolDialog.filesystem,
     format: createPoolDialog.format,
     parity: createPoolDialog.parity,
+    parity_valid: createPoolDialog.parity_valid,
     options: {
       automount: createPoolDialog.automount,
       comment: createPoolDialog.comment,
