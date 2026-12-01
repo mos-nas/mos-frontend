@@ -602,6 +602,16 @@
         <v-select v-if="createPoolDialog.type !== 'bcachefs'" v-model="createPoolDialog.filesystem" :items="createPoolDialog.filesystems" :label="$t('filesystem')" density="comfortable" />
         <v-text-field v-if="createPoolDialog.type === 'mergerfs' || createPoolDialog.type === 'nonraid'" v-model="createPoolDialog.minfreespace" :label="$t('minfreespace')" />
         <v-text-field v-if="createPoolDialog.type === 'mergerfs'" v-model="createPoolDialog.comment" :label="$t('comment')" />
+        <div v-if="createPoolDialog.type === 'mergerfs' || createPoolDialog.type === 'nonraid'">
+          <v-divider class="mt-2 mb-4"></v-divider>
+          <span class="text-title-medium font-weight-medium">{{ $t('mergerfs policies') }}</span>
+          <v-select v-model="createPoolDialog.policies.create" :items="availablePolicies" :label="$t('create policy')" density="comfortable" class="mt-4" />
+          <v-select v-model="createPoolDialog.policies.search" :items="availableSearchPolicies" :label="$t('search policy')" density="comfortable" />
+          <a href="https://trapexit.github.io/mergerfs/latest/config/functions_categories_policies/#policy-descriptions" target="_blank" class="text-primary text-decoration-underline">
+            {{ $t('see mergerfs documentation for policy descriptions') }}
+          </a>
+          <v-divider class="mt-4 mb-2"></v-divider>
+        </div>
         <div v-if="createPoolDialog.type === 'bcachefs'">
           <v-select
             v-model="createPoolDialog.cache_devices"
@@ -630,7 +640,6 @@
         </div>
 
         <div v-if="createPoolDialog.type === 'mergerfs'">
-          <v-divider></v-divider>
           <v-btn variant="text" @click="createPoolDialog.showAdvanced = !createPoolDialog.showAdvanced" class="mb-4">
             {{ createPoolDialog.showAdvanced ? $t('hide advanced options') : $t('show advanced options') }}
           </v-btn>
@@ -1510,8 +1519,8 @@
         </div>
         <v-divider class="mt-6 mb-4"></v-divider>
         <span class="text-title-medium font-weight-medium">{{ $t('mergerfs policies') }}</span>
-        <v-select v-model="mergerfsSettingsDialog.mergerfs_policies.create" :items="mergerfsSettingsDialog.availablePolicies" :label="$t('create policy')" density="comfortable" class="mt-4" />
-        <v-select v-model="mergerfsSettingsDialog.mergerfs_policies.search" :items="mergerfsSettingsDialog.availablePolicies" :label="$t('search policy')" density="comfortable" />
+        <v-select v-model="mergerfsSettingsDialog.mergerfs_policies.create" :items="availablePolicies" :label="$t('create policy')" density="comfortable" class="mt-4" />
+        <v-select v-model="mergerfsSettingsDialog.mergerfs_policies.search" :items="availableSearchPolicies" :label="$t('search policy')" density="comfortable" />
         <a href="https://trapexit.github.io/mergerfs/latest/config/functions_categories_policies/#policy-descriptions" target="_blank" class="text-primary text-decoration-underline">
           {{ $t('see mergerfs documentation for policy descriptions') }}
         </a>
@@ -1761,8 +1770,8 @@
           </div>
         </div>
         <v-text-field v-model="createVpoolDialog.comment" :label="$t('comment')" density="comfortable" />
-        <v-select v-model="createVpoolDialog.config.policies.create" :items="createVpoolDialog.availablePolicies" :label="$t('create policy')" density="comfortable" />
-        <v-select v-model="createVpoolDialog.config.policies.search" :items="createVpoolDialog.availableSearchPolicies" :label="$t('search policy')" density="comfortable" />
+        <v-select v-model="createVpoolDialog.config.policies.create" :items="availablePolicies" :label="$t('create policy')" density="comfortable" />
+        <v-select v-model="createVpoolDialog.config.policies.search" :items="availableSearchPolicies" :label="$t('search policy')" density="comfortable" />
         <v-switch v-model="createVpoolDialog.automount" :label="$t('automount')" hide-details density="compact" color="green" inset />
         <v-switch v-model="createVpoolDialog.config.shared" :label="$t('shared')" hide-details density="compact" color="green" inset />
       </v-card-text>
@@ -1838,6 +1847,9 @@ import { useApi } from '@/composables/useApi';
 
 const emit = defineEmits(['refresh-drawer', 'refresh-notifications-badge']);
 const { call } = useApi();
+const availablePolicies = ['pfrd', 'rand', 'mfs', 'ff', 'lfs', 'lup', 'lus', 'all', 'msppfrd', 'mspmfs', 'msplfs', 'msplus', 'eppfrd', 'epmfs', 'eprand', 'epff', 'eplfs', 'eplus', 'epall', 'newest'];
+const availableSearchPolicies = ['ff', 'lfs', 'lus', 'all', 'newest'];
+
 const pools = ref([]);
 const poolsLoading = ref(true);
 const unassignedDisks = ref([]);
@@ -2054,7 +2066,6 @@ const mergerfsSettingsDialog = reactive({
     create: 'pfrd',
     search: 'ff',
   },
-  availablePolicies: ['pfrd', 'rand', 'mfs', 'ff', 'lfs', 'lup', 'lus', 'all', 'msppfrd', 'mspmfs', 'msplfs', 'msplus', 'eppfrd', 'epmfs', 'eprand', 'epff', 'eplfs', 'eplus', 'epall', 'newest'],
   usage_alert: {
     warning: 85,
     alert: 90,
@@ -2093,8 +2104,6 @@ const createVpoolDialog = reactive({
     },
     shared: false,
   },
-  availablePolicies: ['pfrd', 'rand', 'mfs', 'ff', 'lfs', 'lup', 'lus', 'all', 'msppfrd', 'mspmfs', 'msplfs', 'msplus', 'eppfrd', 'epmfs', 'eprand', 'epff', 'eplfs', 'eplus', 'epall', 'newest'],
-  availableSearchPolicies: ['ff', 'lfs', 'lus', 'all', 'newest'],
 });
 const vpoolFsDialog = reactive({
   value: false,
@@ -2418,6 +2427,7 @@ const openCreatePoolDialog = async (disk) => {
   createPoolDialog.showAdvanced = false;
   createPoolDialog.parity = [];
   createPoolDialog.parity_valid = false;
+  createPoolDialog.policies = { create: 'pfrd', search: 'ff' };
   createPoolDialog.skip_size_check = false;
   createPoolDialog.skip_size_check_clicks = 0;
   createPoolDialog.cache_devices = [];
@@ -2598,29 +2608,6 @@ const openCreateVPoolDialog = () => {
     },
     shared: false,
   };
-  createVpoolDialog.availablePolicies = [
-    'pfrd',
-    'rand',
-    'mfs',
-    'ff',
-    'lfs',
-    'lup',
-    'lus',
-    'all',
-    'msppfrd',
-    'mspmfs',
-    'msplfs',
-    'msplus',
-    'eppfrd',
-    'epmfs',
-    'eprand',
-    'epff',
-    'eplfs',
-    'eplus',
-    'epall',
-    'newest',
-  ];
-  createVpoolDialog.availableSearchPolicies = ['ff', 'lfs', 'lus', 'all', 'newest'];
 };
 
 const openVpoolFsDialog = () => {
@@ -2794,6 +2781,7 @@ const createPoolMergerfs = async () => {
       comment: createPoolDialog.comment,
       mergerfsOptions: createPoolDialog.mergerfsOptions,
       snapraid: { device: createPoolDialog.snapraidDevice },
+      policies: createPoolDialog.policies,
       minfreespace: createPoolDialog.minfreespace,
       moveonenospc: createPoolDialog.moveonenospc,
     },
@@ -3436,6 +3424,7 @@ const switchPoolType = async () => {
   createPoolDialog.devices = [];
   createPoolDialog.snapraidDevice = [];
   createPoolDialog.parity = [];
+  createPoolDialog.parity_valid = false;
   createPoolDialog.cache_devices = [];
 
   createPoolDialog.filesystems = await getFilesystems(createPoolDialog.type);
