@@ -808,6 +808,8 @@
   "scrub": "Vérifier",
   "check": "Contrôler",
   "sync schedule (cron)": "Planification de synchronisation (Cron)",
+  "stop applications during sync": "Arrêter les applications pendant la synchronisation",
+  "global options": "Options globales",
   "scrub schedule (cron)": "Planification de vérification (Cron)",
   "check schedule (cron)": "Planification de contrôle (Cron)",
   "snapraid schedules could not be saved": "Impossible de sauvegarder les planifications SnapRAID",

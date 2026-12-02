@@ -842,6 +842,8 @@
   "scrub": "Scrub",
   "check": "檢查",
   "sync schedule (cron)": "同步排程（Cron）",
+  "stop applications during sync": "同步期間停止應用程式",
+  "global options": "全域選項",
   "scrub schedule (cron)": "Scrub 排程（Cron）",
   "check schedule (cron)": "檢查排程（Cron）",
   "snapraid schedules could not be saved": "無法儲存 SnapRAID 排程工作",

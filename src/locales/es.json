@@ -830,6 +830,8 @@
   "scrub": "Scrub",
   "check": "Check",
   "sync schedule (cron)": "Programación de Sync (cron)",
+  "stop applications during sync": "Detener aplicaciones durante la sincronización",
+  "global options": "Opciones globales",
   "scrub schedule (cron)": "Programación de Scrub (cron)",
   "check schedule (cron)": "Programación de Check (cron)",
   "snapraid schedules could not be saved": "No se pudieron guardar las programaciones SnapRAID",

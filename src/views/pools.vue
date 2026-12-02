@@ -1336,11 +1336,9 @@
     <v-card class="pa-0" :title="t('btrfs settings')" prepend-icon="mdi-cog" style="max-height: 80vh; display: flex; flex-direction: column">
       <v-card-text style="overflow: auto; flex: 1">
         <span class="text-title-medium font-weight-medium">{{ $t('btrfs schedules') }}</span>
-        <div class="mb-4">
-          <div class="d-flex align-center mb-2">
-            <v-switch v-model="btrfsSettingsDialog.scrub.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2" />
-            <span class="text-body-1">{{ $t('scrub') }}</span>
-          </div>
+        <div class="d-flex align-center mb-4">
+          <v-switch v-model="btrfsSettingsDialog.scrub.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
+          <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('scrub') }}</span>
           <v-text-field
             v-model="btrfsSettingsDialog.scrub.schedule"
             :label="$t('scrub schedule (cron)')"
@@ -1351,11 +1349,9 @@
             @click:append-inner="openCronDialog(btrfsSettingsDialog.scrub.schedule, (schedule) => (btrfsSettingsDialog.scrub.schedule = schedule))"
           />
         </div>
-        <div class="mb-4" v-if="btrfsSettingsDialog.pool.type === 'btrfs' && btrfsSettingsDialog.pool.data_devices.length > 1">
-          <div class="d-flex align-center mb-2">
-            <v-switch v-model="btrfsSettingsDialog.balance.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2" />
-            <span class="text-body-1">{{ $t('balance') }}</span>
-          </div>
+        <div class="d-flex align-center mb-4" v-if="btrfsSettingsDialog.pool.type === 'btrfs' && btrfsSettingsDialog.pool.data_devices.length > 1">
+          <v-switch v-model="btrfsSettingsDialog.balance.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
+          <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('balance') }}</span>
           <v-text-field
             v-model="btrfsSettingsDialog.balance.schedule"
             :label="$t('balance schedule (cron)')"
@@ -1472,54 +1468,71 @@
     <v-card class="pa-0" :title="t('mergerfs settings')" prepend-icon="mdi-cog" style="max-height: 70vh; display: flex; flex-direction: column">
       <v-card-text style="overflow: auto; flex: 1">
         <span class="text-title-medium font-weight-medium">{{ $t('snapraid schedules') }}</span>
-        <div class="mb-4">
-          <div class="d-flex align-center mb-2">
-            <v-switch v-model="mergerfsSettingsDialog.snapraid_sync.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2" />
-            <span class="text-body-1">{{ $t('sync') }}</span>
-          </div>
+        <div class="d-flex align-center mt-2 mb-4">
+          <v-switch v-model="mergerfsSettingsDialog.sync.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
+          <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('sync') }}</span>
           <v-text-field
-            v-model="mergerfsSettingsDialog.snapraid_sync.schedule"
+            v-model="mergerfsSettingsDialog.sync.schedule"
             :label="$t('sync schedule (cron)')"
-            :disabled="!mergerfsSettingsDialog.snapraid_sync.enabled"
+            :disabled="!mergerfsSettingsDialog.sync.enabled"
             hide-details="auto"
             density="compact"
             append-inner-icon="mdi-calendar-clock"
-            @click:append-inner="openCronDialog(mergerfsSettingsDialog.snapraid_sync.schedule, (schedule) => (mergerfsSettingsDialog.snapraid_sync.schedule = schedule))"
+            @click:append-inner="openCronDialog(mergerfsSettingsDialog.sync.schedule, (schedule) => (mergerfsSettingsDialog.sync.schedule = schedule))"
           />
         </div>
-        <div class="mb-4">
-          <div class="d-flex align-center mb-2">
-            <v-switch v-model="mergerfsSettingsDialog.snapraid_sync.check.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2" />
-            <span class="text-body-1">{{ $t('check') }}</span>
-          </div>
+        <div class="d-flex align-center mb-4">
+          <v-switch v-model="mergerfsSettingsDialog.sync.check.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
+          <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('check') }}</span>
           <v-text-field
-            v-model="mergerfsSettingsDialog.snapraid_sync.check.schedule"
+            v-model="mergerfsSettingsDialog.sync.check.schedule"
             :label="$t('check schedule (cron)')"
-            :disabled="!mergerfsSettingsDialog.snapraid_sync.check.enabled"
+            :disabled="!mergerfsSettingsDialog.sync.check.enabled"
             hide-details="auto"
             density="compact"
             append-inner-icon="mdi-calendar-clock"
-            @click:append-inner="openCronDialog(mergerfsSettingsDialog.snapraid_sync.check.schedule, (schedule) => (mergerfsSettingsDialog.snapraid_sync.check.schedule = schedule))"
+            @click:append-inner="openCronDialog(mergerfsSettingsDialog.sync.check.schedule, (schedule) => (mergerfsSettingsDialog.sync.check.schedule = schedule))"
           />
         </div>
-        <div class="mb-4">
-          <div class="d-flex align-center mb-2">
-            <v-switch v-model="mergerfsSettingsDialog.snapraid_sync.scrub.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2" />
-            <span class="text-body-1">{{ $t('scrub') }}</span>
-          </div>
+        <div class="d-flex align-center mb-4">
+          <v-switch v-model="mergerfsSettingsDialog.sync.scrub.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
+          <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('scrub') }}</span>
           <v-text-field
-            v-model="mergerfsSettingsDialog.snapraid_sync.scrub.schedule"
+            v-model="mergerfsSettingsDialog.sync.scrub.schedule"
             :label="$t('scrub schedule (cron)')"
-            :disabled="!mergerfsSettingsDialog.snapraid_sync.scrub.enabled"
+            :disabled="!mergerfsSettingsDialog.sync.scrub.enabled"
             hide-details="auto"
             density="compact"
             append-inner-icon="mdi-calendar-clock"
-            @click:append-inner="openCronDialog(mergerfsSettingsDialog.snapraid_sync.scrub.schedule, (schedule) => (mergerfsSettingsDialog.snapraid_sync.scrub.schedule = schedule))"
+            @click:append-inner="openCronDialog(mergerfsSettingsDialog.sync.scrub.schedule, (schedule) => (mergerfsSettingsDialog.sync.scrub.schedule = schedule))"
           />
         </div>
         <v-divider class="mt-6 mb-4"></v-divider>
+        <span class="text-title-medium font-weight-medium">{{ $t('options') }}</span>
+        <v-switch
+          v-model="mergerfsSettingsDialog.sync.stop_applications"
+          :label="$t('stop applications during sync')"
+          class="mt-2"
+          hide-details="auto"
+          density="compact"
+          color="green"
+          inset
+        />
+        <v-text-field v-model="mergerfsSettingsDialog.minfreespace" :label="$t('minfreespace')" hide-details="auto" density="compact" class="mt-4" />
+        <v-text-field v-model="mergerfsSettingsDialog.global_options" :label="$t('global options')" hide-details="auto" density="compact" class="mt-4" />
+        <v-divider class="mt-4 mb-4"></v-divider>
         <span class="text-title-medium font-weight-medium">{{ $t('mergerfs policies') }}</span>
-        <v-select v-model="mergerfsSettingsDialog.mergerfs_policies.create" :items="availablePolicies" :label="$t('create policy')" density="comfortable" class="mt-4" />
+        <div>
+          <v-btn variant="text" @click="mergerfsSettingsDialog.showAdvanced = !mergerfsSettingsDialog.showAdvanced" class="mt-2">
+            {{ mergerfsSettingsDialog.showAdvanced ? $t('hide advanced options') : $t('show advanced options') }}
+          </v-btn>
+          <v-slide-y-transition>
+            <div v-if="mergerfsSettingsDialog.showAdvanced">
+              <v-text-field v-model="mergerfsSettingsDialog.mergerfsOptions" :label="$t('mergerfs options')" hide-details="auto" class="mt-2 mb-4" />
+            </div>
+          </v-slide-y-transition>
+        </div>
+        <v-select v-model="mergerfsSettingsDialog.mergerfs_policies.create" :items="availablePolicies" :label="$t('create policy')" density="comfortable" class="mt-2" />
         <v-select v-model="mergerfsSettingsDialog.mergerfs_policies.search" :items="availableSearchPolicies" :label="$t('search policy')" density="comfortable" />
         <a href="https://trapexit.github.io/mergerfs/latest/config/functions_categories_policies/#policy-descriptions" target="_blank" class="text-primary text-decoration-underline">
           {{ $t('see mergerfs documentation for policy descriptions') }}
@@ -1528,7 +1541,7 @@
         <span class="text-title-medium font-weight-medium">{{ $t('usage alerts') }}</span>
         <v-row class="mt-4">
           <v-col cols="12" md="6">
-            <v-text-field v-model="mergerfsSettingsDialog.usage_alert.warning" :label="$t('warning')" type="number" suffix="%" />
+            <v-text-field v-model="mergerfsSettingsDialog.usage_alert.warning" :label="$t('warning')" type="number" suffix="%" hide-details="auto" />
           </v-col>
           <v-col cols="12" md="6">
             <v-text-field v-model="mergerfsSettingsDialog.usage_alert.alert" :label="$t('alert')" type="number" suffix="%" hide-details="auto" />
@@ -1630,11 +1643,9 @@
     <v-card class="pa-0" :title="t('nonraid settings')" prepend-icon="mdi-cog" style="max-height: 70vh; display: flex; flex-direction: column">
       <v-card-text style="overflow: auto; flex: 1">
         <span class="text-title-medium font-weight-medium">{{ $t('nonraid schedules') }}</span>
-        <div class="mb-4 mt-4">
-          <div class="d-flex align-center mb-2">
-            <v-switch v-model="nonraidSettingsDialog.check.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2" />
-            <span class="text-body-1">{{ $t('check') }}</span>
-          </div>
+        <div class="d-flex align-center mb-4 mt-4">
+          <v-switch v-model="nonraidSettingsDialog.check.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
+          <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('check') }}</span>
           <v-text-field
             v-model="nonraidSettingsDialog.check.schedule"
             :label="$t('check schedule (cron)')"
@@ -1651,7 +1662,7 @@
         <span class="text-title-medium font-weight-medium">{{ $t('usage alerts') }}</span>
         <v-row class="mt-4">
           <v-col cols="12" md="6">
-            <v-text-field v-model="nonraidSettingsDialog.usage_alert.warning" :label="$t('warning')" type="number" suffix="%" />
+            <v-text-field v-model="nonraidSettingsDialog.usage_alert.warning" :label="$t('warning')" type="number" suffix="%" hide-details="auto" />
           </v-col>
           <v-col cols="12" md="6">
             <v-text-field v-model="nonraidSettingsDialog.usage_alert.alert" :label="$t('alert')" type="number" suffix="%" hide-details="auto" />
@@ -2050,9 +2061,10 @@ const multiOperationDialog = reactive({
 const mergerfsSettingsDialog = reactive({
   value: false,
   pool: null,
-  snapraid_sync: {
+  sync: {
     enabled: false,
     schedule: '30 0 * * *',
+    stop_applications: false,
     check: {
       enabled: false,
       schedule: '0 0 * */3 SUN',
@@ -2066,6 +2078,10 @@ const mergerfsSettingsDialog = reactive({
     create: 'pfrd',
     search: 'ff',
   },
+  mergerfsOptions: '',
+  showAdvanced: false,
+  minfreespace: '20G',
+  global_options: '',
   usage_alert: {
     warning: 85,
     alert: 90,
@@ -2528,20 +2544,26 @@ const openBtrfsSettingsDialog = (pool) => {
 };
 const openMergerfsSettingsDialog = async (pool) => {
   mergerfsSettingsDialog.pool = pool;
-  const policies = await getMergerfsPolicies(pool.id);
+  mergerfsSettingsDialog.showAdvanced = false;
+  const poolConfig = { ...pool.config, ...(await getMergerfsConfig(pool.id)) };
+  const policies = poolConfig.policies || {};
+  mergerfsSettingsDialog.mergerfsOptions = Array.isArray(poolConfig.mergerfsOptions) ? poolConfig.mergerfsOptions.join(',') : poolConfig.mergerfsOptions || '';
+  mergerfsSettingsDialog.minfreespace = poolConfig.minfreespace || '20G';
+  mergerfsSettingsDialog.global_options = Array.isArray(poolConfig.global_options) ? poolConfig.global_options.join(',') : poolConfig.global_options || '';
   mergerfsSettingsDialog.mergerfs_policies = JSON.parse(
     JSON.stringify({
       create: policies.create ? policies.create : 'pfrd',
       search: policies.search ? policies.search : 'ff',
     }),
   );
-  mergerfsSettingsDialog.snapraid_sync = JSON.parse(
+  mergerfsSettingsDialog.sync = JSON.parse(
     JSON.stringify(
       pool.config.sync
-        ? pool.config.sync
+        ? { stop_applications: false, ...pool.config.sync }
         : {
             enabled: false,
             schedule: '30 0 * * *',
+            stop_applications: false,
             check: {
               enabled: false,
               schedule: '0 0 * */3 SUN',
@@ -3186,8 +3208,11 @@ const saveMergerfsSettings = async () => {
     await call(`/api/v1/pools/${mergerfsSettingsDialog.pool.id}/config`, {
       method: 'PATCH',
       body: {
-        sync: mergerfsSettingsDialog.snapraid_sync,
+        sync: mergerfsSettingsDialog.sync,
         policies: mergerfsSettingsDialog.mergerfs_policies,
+        mergerfsOptions: mergerfsSettingsDialog.mergerfsOptions,
+        minfreespace: mergerfsSettingsDialog.minfreespace,
+        global_options: mergerfsSettingsDialog.global_options,
         usage_alert: mergerfsSettingsDialog.usage_alert,
         spindown: cleanSpindownConfig(mergerfsSettingsDialog.spindown),
       },
@@ -3374,12 +3399,12 @@ const addNonRaidParity = async (poolId, device) => {
   } catch {}
 };
 
-const getMergerfsPolicies = async (poolId) => {
+const getMergerfsConfig = async (poolId) => {
   try {
     const result = await call(`/api/v1/pools/${poolId}/config`, {
       errorLabel: t('mergerfs policies could not be loaded'),
     });
-    return result.policies || {};
+    return result || {};
   } catch {
     return {};
   }

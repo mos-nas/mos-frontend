@@ -845,6 +845,8 @@
   "scrub": "Scrub",
   "check": "Check",
   "sync schedule (cron)": "Sync Schedule (Cron)",
+  "stop applications during sync": "Stop applications during sync",
+  "global options": "Global options",
   "scrub schedule (cron)": "Scrub Schedule (Cron)",
   "check schedule (cron)": "Check Schedule (Cron)",
   "snapraid schedules could not be saved": "SnapRAID schedules could not be saved",
