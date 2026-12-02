@@ -68,7 +68,6 @@
                 {{ currentPath || '/' }}
               </v-chip>
               <v-spacer />
-              <!-- Bookmarks Quick Access -->
               <div v-if="bookmarksSidePanel.bookmarks.length > 0" class="d-none d-md-flex align-center" style="overflow-x: auto; padding: 0 8px; margin-right: 8px; gap: 4px">
                 <v-chip
                   v-for="bookmark in bookmarksSidePanel.bookmarks"
@@ -147,7 +146,6 @@
                   @dblclick.stop.prevent="handleRowDblClick(item)"
                   @contextmenu.prevent="openContextMenu($event, item)"
                 >
-                  <!-- ...Tabelleninhalt wie gehabt... -->
                   <td>
                     <div class="d-flex align-center ga-2">
                       <v-icon size="18">
@@ -353,7 +351,8 @@
       <v-card-text class="py-0">
         <v-container class="px-0">
           <v-text-field v-model="createFileDialog.fileName" :label="$t('file name')" :disabled="loading" />
-          <v-textarea v-model="createFileDialog.content" :label="$t('content')" :disabled="loading" rows="6" />
+          <div class="text-caption mb-1">{{ $t('content') }}</div>
+          <CodeEditor v-model="createFileDialog.content" height="300px" />
           <v-select
             v-model="createFileDialog.userddsel"
             :label="$t('user')"
@@ -588,6 +587,7 @@ import { useOverlay } from '@/composables/useOverlay';
 import { useApi } from '@/composables/useApi';
 import { showSnackbarError, showSnackbarSuccess } from '@/composables/snackbar';
 import FileEditDialog from '@/components/fileEditDialog.vue';
+import CodeEditor from '@/components/codeEditor.vue';
 import fsNavigatorDialog from '@/components/fsNavigatorDialog.vue';
 import fsOperationsDialog from '@/components/fsOperationsDialog.vue';
 import draggable from 'vuedraggable';
@@ -999,8 +999,8 @@ const uploadFile = async (file, path = currentPath.value) => {
     overlay.value = true;
 
     const formData = new FormData();
-    formData.append('file', file);
     formData.append('path', path);
+    formData.append('file', file);
 
     const res = await fetch('/api/v1/mos/upload', {
       method: 'POST',
