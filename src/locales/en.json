@@ -1119,6 +1119,7 @@
   "VM could not be edited": "VM could not be edited",
   "machine type is required": "Machine type is required",
   "BIOS type is required": "BIOS type is required",
+  "At least one core is required": "At least one core is required",
   "Add Disk": "Add Disk",
   "Add adapter": "Add Adapter",
   "Add Host Device": "Add Host Device",

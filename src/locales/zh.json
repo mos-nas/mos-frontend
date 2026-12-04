@@ -1116,6 +1116,7 @@
   "VM could not be edited": "无法编辑 VM",
   "machine type is required": "机器类型必填",
   "BIOS type is required": "BIOS 类型必填",
+  "At least one core is required": "至少需要一个核心",
   "Add Disk": "添加磁盘",
   "Add adapter": "添加网卡",
   "Add Host Device": "添加主机设备",
