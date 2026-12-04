@@ -1749,6 +1749,10 @@ const virtioIsoOptions = computed(() => {
 });
 
 const openCreateVmDialog = async () => {
+  if (!(cpu.value.cores || []).length) {
+    await getSystemInfo();
+  }
+
   newVm.value = {
     name: '',
     icon: '',
@@ -1842,10 +1846,22 @@ const recalculateBootOrder = () => {
     });
 };
 
-const firstCores = (count) => {
-  const allCores = (cpu.value.cores || []).map((c) => c.number).sort((a, b) => a - b);
-  return allCores.slice(0, count);
+const coreSelectionOrder = () => {
+  const cores = cpu.value.cores || [];
+  const physicalCores = cores.filter((c) => c.isPhysical).sort((a, b) => a.number - b.number);
+  if (!physicalCores.length) {
+    return cores.map((c) => c.number).sort((a, b) => a - b);
+  }
+  return physicalCores.flatMap((core) => [
+    core.number,
+    ...cores
+      .filter((c) => c.isHyperThreaded && c.physicalCoreNumber === core.number)
+      .map((c) => c.number)
+      .sort((a, b) => a - b),
+  ]);
 };
+
+const firstCores = (count) => coreSelectionOrder().slice(0, count);
 
 const recommendedCoreCount = () => {
   const cores = cpu.value.cores || [];
