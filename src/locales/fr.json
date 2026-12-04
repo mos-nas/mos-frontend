@@ -1070,6 +1070,7 @@
   "VM could not be edited": "Impossible de modifier la VM",
   "machine type is required": "Le type de machine est obligatoire",
   "BIOS type is required": "Le type de BIOS est obligatoire",
+  "At least one core is required": "Au moins un cœur est requis",
   "Add Disk": "Ajouter un disque",
   "Add adapter": "Ajouter un adaptateur",
   "Add Host Device": "Ajouter un périphérique hôte",
