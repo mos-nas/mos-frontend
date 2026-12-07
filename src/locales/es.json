@@ -1095,6 +1095,7 @@
   "VM could not be edited": "No se pudo editar la VM",
   "machine type is required": "El tipo de máquina es obligatorio",
   "BIOS type is required": "El tipo de BIOS es obligatorio",
+  "At least one core is required": "Se requiere al menos un núcleo",
   "Add Disk": "Añadir disco",
   "Add adapter": "Añadir adaptador",
   "Add Host Device": "Añadir dispositivo del host",

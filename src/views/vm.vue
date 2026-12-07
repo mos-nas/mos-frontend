@@ -222,7 +222,7 @@
             :model-value="newVm.selectedCores.length"
             @update:model-value="selectFirstNCores"
             :label="$t('cores')"
-            min="2"
+            min="1"
             :max="(cpu.cores || []).length || 0"
             step="1"
             thumb-label="always"
@@ -597,7 +597,7 @@
             :model-value="editedVm.selectedCores.length"
             @update:model-value="selectFirstNCoresEdit"
             :label="$t('cores')"
-            min="0"
+            min="1"
             :max="(cpu.cores || []).length || 0"
             step="1"
             thumb-label="always"
@@ -1209,7 +1209,7 @@ const fsDialogInitialPath = ref('/');
 const newVm = ref({
   name: '',
   icon: '',
-  memorySize: 1,
+  memorySize: 2,
   hughepages: false,
   machineTypeArchitecture: 'q35',
   machineType: 'q35',
@@ -1230,7 +1230,7 @@ const newVm = ref({
 const editedVm = ref({
   name: '',
   icon: '',
-  memorySize: 1,
+  memorySize: 2,
   hugepages: false,
   machineTypeArchitecture: 'q35',
   machineType: 'q35',
@@ -1749,14 +1749,18 @@ const virtioIsoOptions = computed(() => {
 });
 
 const openCreateVmDialog = async () => {
+  if (!(cpu.value.cores || []).length) {
+    await getSystemInfo();
+  }
+
   newVm.value = {
     name: '',
     icon: '',
-    memorySize: 1,
+    memorySize: 2,
     machineTypeArchitecture: 'q35',
     machineType: 'q35',
     biosType: 'ovmf',
-    selectedCores: [],
+    selectedCores: firstCores(recommendedCoreCount()),
     disks: [],
     cdroms: [],
     networks: [],
@@ -1795,7 +1799,7 @@ const openEditVmDialog = async (name) => {
       machineTypeArchitecture,
       machineType: platform,
       biosType: data.bios || 'ovmf',
-      selectedCores: data.cpuPins || [],
+      selectedCores: data.cpuPins?.length ? data.cpuPins : firstCores(data.cpus || 1),
       disks: (data.disks || []).map((d) => ({
         type: 'file',
         source: d.source || '',
@@ -1842,14 +1846,37 @@ const recalculateBootOrder = () => {
     });
 };
 
+const coreSelectionOrder = () => {
+  const cores = cpu.value.cores || [];
+  const physicalCores = cores.filter((c) => c.isPhysical).sort((a, b) => a.number - b.number);
+  if (!physicalCores.length) {
+    return cores.map((c) => c.number).sort((a, b) => a - b);
+  }
+  return physicalCores.flatMap((core) => [
+    core.number,
+    ...cores
+      .filter((c) => c.isHyperThreaded && c.physicalCoreNumber === core.number)
+      .map((c) => c.number)
+      .sort((a, b) => a - b),
+  ]);
+};
+
+const firstCores = (count) => coreSelectionOrder().slice(0, count);
+
+const recommendedCoreCount = () => {
+  const cores = cpu.value.cores || [];
+  const physicalCores = cores.filter((c) => c.isPhysical).length || cores.length;
+  if (physicalCores >= 8) return 4;
+  if (physicalCores >= 2) return 2;
+  return 1;
+};
+
 const selectFirstNCores = (count) => {
-  const allCores = (cpu.value.cores || []).map((c) => c.number).sort((a, b) => a - b);
-  newVm.value.selectedCores = allCores.slice(0, count);
+  newVm.value.selectedCores = firstCores(count);
 };
 
 const selectFirstNCoresEdit = (count) => {
-  const allCores = (cpu.value.cores || []).map((c) => c.number).sort((a, b) => a - b);
-  editedVm.value.selectedCores = allCores.slice(0, count);
+  editedVm.value.selectedCores = firstCores(count);
 };
 
 const addDisk = () => {
@@ -2034,11 +2061,16 @@ const createVM = async () => {
     return;
   }
 
+  if (!newVm.value.selectedCores.length) {
+    showSnackbarError(t('At least one core is required'));
+    return;
+  }
+
   const payload = {
     name: newVm.value.name,
     icon: newVm.value.icon,
     memory: `${newVm.value.memorySize}G`,
-    cpus: newVm.value.selectedCores.length || 1,
+    cpus: newVm.value.selectedCores.length,
     cpuPins: newVm.value.selectedCores,
     platform: newVm.value.machineType,
     bios: newVm.value.biosType,
@@ -2106,11 +2138,16 @@ const editVM = async () => {
     return;
   }
 
+  if (!editedVm.value.selectedCores.length) {
+    showSnackbarError(t('At least one core is required'));
+    return;
+  }
+
   const payload = {
     name: editedVm.value.name,
     icon: editedVm.value.icon,
     memory: `${editedVm.value.memorySize}G`,
-    cpus: editedVm.value.selectedCores.length || 1,
+    cpus: editedVm.value.selectedCores.length,
     cpuPins: editedVm.value.selectedCores,
     platform: editedVm.value.machineType,
     bios: editedVm.value.biosType,
