@@ -814,13 +814,19 @@ const normalizeIpv6ArrayForPayload = (ipv6Array) => {
 
 const findRedirectAddress = (payload) => {
   const host = window.location.hostname;
-  for (const iface of payload) {
+  const hostIfaceName = Object.keys(originalIpv4Addresses).find((name) => originalIpv4Addresses[name] === host);
+  const staticIfaces = payload.filter((iface) => {
     const entry = iface.ipv4 && iface.ipv4[0];
-    if (!entry || entry.dhcp !== false || !entry.address) continue;
-    const newAddress = String(entry.address).trim();
-    if (originalIpv4Addresses[iface.name] === host && newAddress !== host) return newAddress;
-  }
-  return null;
+    return entry && entry.dhcp === false && entry.address && String(entry.address).trim() !== '';
+  });
+  const stillSame = staticIfaces.some((iface) => iface.name === hostIfaceName && String(iface.ipv4[0].address).trim() === host);
+  if (stillSame) return null;
+  const hostIface = staticIfaces.find((iface) => iface.name === hostIfaceName);
+  const changed = staticIfaces.filter((iface) => originalIpv4Addresses[iface.name] !== String(iface.ipv4[0].address).trim());
+  const target = hostIface || changed[0];
+  if (!target) return null;
+  const address = String(target.ipv4[0].address).trim();
+  return address !== host ? address : null;
 };
 
 const setNetworkSettings = async () => {
@@ -861,18 +867,35 @@ const setNetworkSettings = async () => {
 
     const redirectAddress = findRedirectAddress(payload);
 
-    await call('/api/v1/mos/settings/network/interfaces', {
+    const request = call('/api/v1/mos/settings/network/interfaces', {
       method: 'POST',
       body: payload,
       errorLabel: t('network settings could not be changed'),
-      successLabel: t('network settings changed successfully'),
+      successLabel: redirectAddress ? undefined : t('network settings changed successfully'),
+      showError: !redirectAddress,
     });
 
     if (redirectAddress) {
-      const port = window.location.port ? ':' + window.location.port : '';
-      window.location.href = `${window.location.protocol}//${redirectAddress}${port}${window.location.pathname}`;
+      const redirect = () => {
+        const port = window.location.port ? ':' + window.location.port : '';
+        window.location.href = `${window.location.protocol}//${redirectAddress}${port}${window.location.pathname}`;
+      };
+      const timeout = new Promise((resolve) => setTimeout(() => resolve('timeout'), 4000));
+      try {
+        await Promise.race([request, timeout]);
+        redirect();
+      } catch (e) {
+        if (e instanceof TypeError) {
+          redirect();
+        } else {
+          const [userMessage, apiErrorMessage] = String(e && e.message ? e.message : e).split('|$|');
+          showSnackbarError(userMessage, apiErrorMessage);
+        }
+      }
       return;
     }
+
+    await request;
     await getNetworkSettings();
   } catch (e) {}
 };
