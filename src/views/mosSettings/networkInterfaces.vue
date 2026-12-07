@@ -582,6 +582,7 @@ import { useApi } from '@/composables/useApi';
 
 const emit = defineEmits(['refresh-drawer', 'refresh-notifications-badge']);
 const settingsNetwork = ref({ interfaces: [] });
+let originalIpv4Addresses = {};
 const saveNetworkSettingsDialog = reactive({ value: false });
 const networkLoading = ref(true);
 const { call } = useApi();
@@ -647,17 +648,18 @@ onMounted(async () => {
 const getNetworkSettings = async () => {
   try {
     networkLoading.value = true;
-    const data = await call(
-      '/api/v1/mos/settings/network/interfaces',
-      {
-        errorLabel: t('network settings could not be loaded'),
-        showOverlay: false,
-      }
-    );
+    const data = await call('/api/v1/mos/settings/network/interfaces', {
+      errorLabel: t('network settings could not be loaded'),
+      showOverlay: false,
+    });
 
     if (!data) return;
 
     settingsNetwork.value = data;
+    originalIpv4Addresses = {};
+    settingsNetwork.value.interfaces.forEach((iface) => {
+      if (iface.ipv4 && iface.ipv4[0] && iface.ipv4[0].address) originalIpv4Addresses[iface.name] = iface.ipv4[0].address;
+    });
     settingsNetwork.value.interfaces.forEach((iface) => {
       if (iface.type === 'bonded') {
         iface.ipv4 = [];
@@ -810,6 +812,17 @@ const normalizeIpv6ArrayForPayload = (ipv6Array) => {
   ];
 };
 
+const findRedirectAddress = (payload) => {
+  const host = window.location.hostname;
+  for (const iface of payload) {
+    const entry = iface.ipv4 && iface.ipv4[0];
+    if (!entry || entry.dhcp !== false || !entry.address) continue;
+    const newAddress = String(entry.address).trim();
+    if (originalIpv4Addresses[iface.name] === host && newAddress !== host) return newAddress;
+  }
+  return null;
+};
+
 const setNetworkSettings = async () => {
   try {
     if (!validateBondInterfaces()) return;
@@ -846,12 +859,20 @@ const setNetworkSettings = async () => {
       return baseIface;
     });
 
+    const redirectAddress = findRedirectAddress(payload);
+
     await call('/api/v1/mos/settings/network/interfaces', {
       method: 'POST',
       body: payload,
       errorLabel: t('network settings could not be changed'),
       successLabel: t('network settings changed successfully'),
     });
+
+    if (redirectAddress) {
+      const port = window.location.port ? ':' + window.location.port : '';
+      window.location.href = `${window.location.protocol}//${redirectAddress}${port}${window.location.pathname}`;
+      return;
+    }
     await getNetworkSettings();
   } catch (e) {}
 };
