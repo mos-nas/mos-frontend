@@ -1094,7 +1094,7 @@
   "host devices": "Host Geräte",
   "Could not fetch VMs": "VMs konnten nicht abgerufen werden",
   "VM shutdown initiated": "VM Herunterfahren eingeleitet",
-  "VM could not be stopped": "VM konnte nicht gestoppt werden",
+  "VM could not be stopped": "VM konnte nicht heruntergefahren werden",
   "VM could not be started": "VM konnte nicht gestartet werden",
   "VM started successfully": "VM erfolgreich gestartet",
   "unknown error": "Unbekannter Fehler",
