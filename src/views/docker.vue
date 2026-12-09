@@ -513,37 +513,70 @@
                           </template>
                           <v-list>
                             <v-list-item v-if="checkWebui(docker)" @click="showWebui(docker)">
+                              <template #prepend>
+                                <v-icon>mdi-web</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('web ui') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item v-if="docker.State === 'running'" @click="openTerminal(docker.Names[0])">
+                              <template #prepend>
+                                <v-icon>mdi-console</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('terminal') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item v-if="docker.State !== 'running'" @click="startDocker(docker.Names[0])">
+                              <template #prepend>
+                                <v-icon>mdi-play-circle</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('start') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item v-if="docker.State === 'running' || docker.State === 'restarting'" @click="stopDocker(docker.Names[0])">
+                              <template #prepend>
+                                <v-icon>mdi-stop-circle</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('stop') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item v-if="docker.State === 'running' || docker.State === 'restarting'" @click="restartDocker(docker.Names[0])">
+                              <template #prepend>
+                                <v-icon>mdi-restart</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('restart') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item v-if="docker.State === 'running' || docker.State === 'restarting'" @click="killDocker(docker.Names[0])">
+                              <template #prepend>
+                                <v-icon>mdi-close-octagon</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('kill') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item :to="`/docker/change/${docker.Names[0]}`">
+                              <template #prepend>
+                                <v-icon>mdi-text-box-edit</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('edit') }}</v-list-item-title>
                             </v-list-item>
                             <v-divider />
                             <v-list-item @click="openTerminalLogs(docker.Names[0])">
+                              <template #prepend>
+                                <v-icon>mdi-math-log</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('logs') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item v-if="mosDockers.find((item) => item.name === docker.Names[0] && item.update_available)" @click="updateDocker(docker.Names[0])">
+                              <template #prepend>
+                                <v-icon>mdi-update</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('update') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item v-if="!mosDockers.find((item) => item.name === docker.Names[0] && item.update_available)" @click="updateDocker(docker.Names[0], true)">
+                              <template #prepend>
+                                <v-icon>mdi-chevron-up-circle</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('force update') }}</v-list-item-title>
                             </v-list-item>
                             <v-list-item @click="openDeleteDialog(docker)">
+                              <template #prepend>
+                                <v-icon>mdi-delete</v-icon>
+                              </template>
                               <v-list-item-title>{{ $t('delete') }}</v-list-item-title>
                             </v-list-item>
                           </v-list>
