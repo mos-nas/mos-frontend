@@ -413,7 +413,7 @@ const getData = async () => {
     }
 
     if (resPools.ok) {
-      pools.value = await resPools.json();
+      pools.value = (await resPools.json()).sort((a, b) => a.index - b.index);
     } else {
       const err = await resPools.json();
       throw new Error(`${t('could not load pools info')}|$| ${err.error || t('unknown error')}`);
@@ -466,7 +466,7 @@ const initWebSockets = () => {
     if (data.memory) memory.value = data.memory;
     if (data.network) network.value = data.network;
     if (data.temperature) temperature.value = data.temperature;
-    if (data.pools) disks.value = pools.value = data.pools;
+    if (data.pools) disks.value = pools.value = data.pools.sort((a, b) => a.index - b.index);
     if (data.sensors) sensors.value = data.sensors;
     if (data.swap) swap.value = data.swap;
     if (data.nut) nut.value = data.nut;
