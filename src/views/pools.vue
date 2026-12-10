@@ -143,7 +143,7 @@
                     </template>
 
                     <!-- Pool Settings -->
-                    <v-list-item v-if="pool.type !== 'single' && pool.type !== 'xfs' && pool.type !== 'ext4'" @click="openPoolSettingsDialog(pool)">
+                    <v-list-item @click="openPoolSettingsDialog(pool)">
                       <template #prepend>
                         <v-icon size="18">mdi-cog</v-icon>
                       </template>
@@ -1467,7 +1467,6 @@
   <v-dialog v-model="mergerfsSettingsDialog.value" max-width="700" persistent>
     <v-card class="pa-0" :title="t('mergerfs settings')" prepend-icon="mdi-cog" style="max-height: 70vh; display: flex; flex-direction: column">
       <v-card-text style="overflow: auto; flex: 1">
-        <template v-if="mergerfsSettingsDialog.pool?.parity_devices?.length > 0">
         <span class="text-title-medium font-weight-medium">{{ $t('snapraid schedules') }}</span>
         <div class="d-flex align-center mt-2 mb-4">
           <v-switch v-model="mergerfsSettingsDialog.sync.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
@@ -1509,9 +1508,8 @@
           />
         </div>
         <v-divider class="mt-6 mb-4"></v-divider>
-        </template>
         <span class="text-title-medium font-weight-medium">{{ $t('options') }}</span>
-        <v-switch v-if="mergerfsSettingsDialog.pool?.parity_devices?.length > 0" v-model="mergerfsSettingsDialog.sync.stop_applications" :label="$t('stop applications during sync')" class="mt-2" hide-details="auto" density="compact" color="green" inset />
+        <v-switch v-model="mergerfsSettingsDialog.sync.stop_applications" :label="$t('stop applications during sync')" class="mt-2" hide-details="auto" density="compact" color="green" inset />
         <v-text-field v-model="mergerfsSettingsDialog.minfreespace" :label="$t('minfreespace')" hide-details="auto" density="compact" class="mt-4" />
         <v-text-field v-model="mergerfsSettingsDialog.global_options" :label="$t('global options')" hide-details="auto" density="compact" class="mt-4" />
         <v-divider class="mt-4 mb-4"></v-divider>
@@ -1636,7 +1634,6 @@
   <v-dialog v-model="nonraidSettingsDialog.value" max-width="600" persistent>
     <v-card class="pa-0" :title="t('nonraid settings')" prepend-icon="mdi-cog" style="max-height: 70vh; display: flex; flex-direction: column">
       <v-card-text style="overflow: auto; flex: 1">
-        <template v-if="nonraidSettingsDialog.pool?.parity_devices?.length > 0">
         <span class="text-title-medium font-weight-medium">{{ $t('nonraid schedules') }}</span>
         <div class="d-flex align-center mb-4 mt-4">
           <v-switch v-model="nonraidSettingsDialog.check.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
@@ -1653,7 +1650,6 @@
         </div>
 
         <v-divider class="mt-6 mb-4"></v-divider>
-        </template>
 
         <span class="text-title-medium font-weight-medium">{{ $t('usage alerts') }}</span>
         <v-row class="mt-4">
@@ -1751,6 +1747,134 @@
       <v-card-actions style="flex-shrink: 0">
         <v-btn @click="nonraidSettingsDialog.value = false" color="onPrimary">{{ $t('cancel') }}</v-btn>
         <v-btn @click="saveNonraidSettings()" color="onPrimary">
+          {{ $t('save') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <!-- Usage Alert Settings Dialog -->
+  <v-dialog v-model="usageSettingsDialog.value" max-width="500" persistent>
+    <v-card class="pa-0" :title="t('pool settings')" prepend-icon="mdi-cog">
+      <v-card-text>
+        <span class="text-title-medium font-weight-medium">{{ $t('usage alerts') }}</span>
+        <v-row class="mt-4">
+          <v-col cols="12" md="6">
+            <v-text-field v-model="usageSettingsDialog.usage_alert.warning" :label="$t('warning')" type="number" suffix="%" hide-details="auto" />
+          </v-col>
+          <v-col cols="12" md="6">
+            <v-text-field v-model="usageSettingsDialog.usage_alert.alert" :label="$t('alert')" type="number" suffix="%" hide-details="auto" />
+          </v-col>
+        </v-row>
+        <template v-if="usageSettingsDialog.pool">
+          <v-divider class="mt-6 mb-4"></v-divider>
+          <span class="text-title-medium font-weight-medium">{{ $t('spindown') }}</span>
+          <div v-if="usageSettingsDialog.pool.data_devices.length === 1" class="mt-4">
+            <v-sheet v-for="spindownDevice in usageSettingsDialog.spindown.data_devices" :key="spindownDevice.slot" border rounded class="pa-3">
+              <v-row align="center" no-gutters>
+                <v-col class="flex-grow-1">
+                  <span class="text-body-2">{{ spindownDevice.device }}</span>
+                </v-col>
+                <v-col class="flex-grow-0 pl-2" style="min-width: 120px">
+                  <v-text-field
+                    v-model.number="spindownDevice.value"
+                    type="number"
+                    density="compact"
+                    :placeholder="$t('spindown (min)')"
+                    hide-details
+                    variant="outlined"
+                    @blur="ensureSpindownNull(spindownDevice)"
+                  />
+                </v-col>
+              </v-row>
+            </v-sheet>
+          </div>
+          <template v-else>
+            <div v-if="usageSettingsDialog.pool.data_devices.length > 0" class="mt-4">
+              <div class="d-flex align-center justify-space-between mb-2">
+                <span class="text-body-2 font-weight-medium">{{ $t('data devices') }}</span>
+                <v-btn
+                  v-if="getAvailableSpindownDevices(usageSettingsDialog.pool, usageSettingsDialog.pool.data_devices, usageSettingsDialog.spindown.data_devices).length > 0"
+                  variant="text"
+                  size="small"
+                  color="success"
+                  prepend-icon="mdi-plus"
+                  @click="openAddSpindownDeviceDialog('usage-data', usageSettingsDialog.pool, usageSettingsDialog.pool.data_devices, usageSettingsDialog.spindown.data_devices)"
+                >
+                  {{ $t('add') }}
+                </v-btn>
+              </div>
+              <v-sheet v-if="!usageSettingsDialog.spindown.data_devices.length" border rounded class="pa-4 text-center text-medium-emphasis mb-2">
+                {{ $t('no devices') }}
+              </v-sheet>
+              <v-sheet v-for="(spindownDevice, idx) in usageSettingsDialog.spindown.data_devices" :key="idx" border rounded class="pa-3 mb-2">
+                <v-row align="center" no-gutters>
+                  <v-col class="flex-grow-1">
+                    <span class="text-body-2">{{ spindownDevice.device }}</span>
+                  </v-col>
+                  <v-col class="flex-grow-0 pl-2" style="min-width: 120px">
+                    <v-text-field
+                      v-model.number="spindownDevice.value"
+                      type="number"
+                      density="compact"
+                      :placeholder="$t('spindown (min)')"
+                      hide-details
+                      variant="outlined"
+                      @blur="ensureSpindownNull(spindownDevice)"
+                    />
+                  </v-col>
+                  <v-col class="flex-grow-0 pl-2">
+                    <v-btn icon="mdi-delete-outline" variant="text" color="error" size="small" @click="removeSpindownDevice(usageSettingsDialog.spindown.data_devices, spindownDevice.slot)" />
+                  </v-col>
+                </v-row>
+              </v-sheet>
+            </div>
+            <div v-if="usageSettingsDialog.pool.parity_devices.length > 0" class="mt-6">
+              <div class="d-flex align-center justify-space-between mb-2">
+                <span class="text-body-2 font-weight-medium">{{ $t('parity devices') }}</span>
+                <v-btn
+                  v-if="getAvailableSpindownDevices(usageSettingsDialog.pool, usageSettingsDialog.pool.parity_devices, usageSettingsDialog.spindown.parity_devices).length > 0"
+                  variant="text"
+                  size="small"
+                  color="success"
+                  prepend-icon="mdi-plus"
+                  @click="openAddSpindownDeviceDialog('usage-parity', usageSettingsDialog.pool, usageSettingsDialog.pool.parity_devices, usageSettingsDialog.spindown.parity_devices)"
+                >
+                  {{ $t('add') }}
+                </v-btn>
+              </div>
+              <v-sheet v-if="!usageSettingsDialog.spindown.parity_devices.length" border rounded class="pa-4 text-center text-medium-emphasis mb-2">
+                {{ $t('no devices') }}
+              </v-sheet>
+              <v-sheet v-for="(spindownDevice, idx) in usageSettingsDialog.spindown.parity_devices" :key="idx" border rounded class="pa-3 mb-2">
+                <v-row align="center" no-gutters>
+                  <v-col class="flex-grow-1">
+                    <span class="text-body-2">{{ spindownDevice.device }}</span>
+                  </v-col>
+                  <v-col class="flex-grow-0 pl-2" style="min-width: 120px">
+                    <v-text-field
+                      v-model.number="spindownDevice.value"
+                      type="number"
+                      density="compact"
+                      :placeholder="$t('spindown (min)')"
+                      hide-details
+                      variant="outlined"
+                      @blur="ensureSpindownNull(spindownDevice)"
+                    />
+                  </v-col>
+                  <v-col class="flex-grow-0 pl-2">
+                    <v-btn icon="mdi-delete-outline" variant="text" color="error" size="small" @click="removeSpindownDevice(usageSettingsDialog.spindown.parity_devices, spindownDevice.slot)" />
+                  </v-col>
+                </v-row>
+              </v-sheet>
+            </div>
+          </template>
+        </template>
+      </v-card-text>
+      <v-divider />
+      <v-card-actions>
+        <v-btn @click="usageSettingsDialog.value = false" color="onPrimary">{{ $t('cancel') }}</v-btn>
+        <v-btn @click="saveUsageSettings()" color="onPrimary">
           {{ $t('save') }}
         </v-btn>
       </v-card-actions>
@@ -2103,6 +2227,18 @@ const nonraidSettingsDialog = reactive({
     parity_devices: [],
   },
 });
+const usageSettingsDialog = reactive({
+  value: false,
+  pool: null,
+  usage_alert: {
+    warning: 85,
+    alert: 90,
+  },
+  spindown: {
+    data_devices: [],
+    parity_devices: [],
+  },
+});
 const createVpoolDialog = reactive({
   value: false,
   name: '',
@@ -2360,6 +2496,16 @@ const confirmAddSpindownDevice = () => {
     if (device && !nonraidSettingsDialog.spindown.parity_devices.find((d) => d.slot === device.slot)) {
       nonraidSettingsDialog.spindown.parity_devices.push({ slot: device.slot, device: device.device, value: null });
     }
+  } else if (dialogType === 'usage-data') {
+    const device = usageSettingsDialog.pool.data_devices.find((d) => d.slot === selectedSlot);
+    if (device && !usageSettingsDialog.spindown.data_devices.find((d) => d.slot === device.slot)) {
+      usageSettingsDialog.spindown.data_devices.push({ slot: device.slot, device: device.device, value: null });
+    }
+  } else if (dialogType === 'usage-parity') {
+    const device = usageSettingsDialog.pool.parity_devices.find((d) => d.slot === selectedSlot);
+    if (device && !usageSettingsDialog.spindown.parity_devices.find((d) => d.slot === device.slot)) {
+      usageSettingsDialog.spindown.parity_devices.push({ slot: device.slot, device: device.device, value: null });
+    }
   }
 
   addSpindownDeviceDialog.value = false;
@@ -2502,6 +2648,8 @@ const openPoolSettingsDialog = async (pool) => {
     openNonraidSettingsDialog(pool);
   } else if (pool.type === 'btrfs') {
     openBtrfsSettingsDialog(pool);
+  } else if (['single', 'ext4', 'xfs'].includes(pool.type)) {
+    openUsageSettingsDialog(pool);
   }
 };
 const openBtrfsSettingsDialog = (pool) => {
@@ -2612,6 +2760,29 @@ const openNonraidSettingsDialog = (pool) => {
     .map((d) => ({ slot: d.slot, device: d.device, value: d.spindown }));
 
   nonraidSettingsDialog.value = true;
+};
+const openUsageSettingsDialog = (pool) => {
+  usageSettingsDialog.pool = pool;
+  usageSettingsDialog.usage_alert = JSON.parse(
+    JSON.stringify({
+      warning: pool.config && pool.config.usage_alert ? pool.config.usage_alert.warning : 85,
+      alert: pool.config && pool.config.usage_alert ? pool.config.usage_alert.alert : 90,
+    }),
+  );
+
+  const singleDataDevice = (pool.data_devices || []).length === 1;
+  usageSettingsDialog.spindown.data_devices = (pool.data_devices || [])
+    .filter((d) => singleDataDevice || (d.spindown !== undefined && d.spindown !== null))
+    .map((d) => ({
+      slot: d.slot,
+      device: d.device,
+      value: d.spindown !== undefined && d.spindown !== null ? d.spindown : null,
+    }));
+  usageSettingsDialog.spindown.parity_devices = (pool.parity_devices || [])
+    .filter((d) => d.spindown !== undefined && d.spindown !== null)
+    .map((d) => ({ slot: d.slot, device: d.device, value: d.spindown }));
+
+  usageSettingsDialog.value = true;
 };
 const openCreateVPoolDialog = () => {
   createVpoolDialog.value = true;
@@ -3234,6 +3405,22 @@ const saveNonraidSettings = async () => {
     });
     getPools();
     nonraidSettingsDialog.value = false;
+  } catch {}
+};
+
+const saveUsageSettings = async () => {
+  try {
+    await call(`/api/v1/pools/${usageSettingsDialog.pool.id}/config`, {
+      method: 'PATCH',
+      body: {
+        usage_alert: usageSettingsDialog.usage_alert,
+        spindown: cleanSpindownConfig(usageSettingsDialog.spindown),
+      },
+      errorLabel: t('usage alert settings could not be saved'),
+      successLabel: t('usage alert settings saved successfully'),
+    });
+    getPools();
+    usageSettingsDialog.value = false;
   } catch {}
 };
 
