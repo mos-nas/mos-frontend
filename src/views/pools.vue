@@ -1467,6 +1467,7 @@
   <v-dialog v-model="mergerfsSettingsDialog.value" max-width="700" persistent>
     <v-card class="pa-0" :title="t('mergerfs settings')" prepend-icon="mdi-cog" style="max-height: 70vh; display: flex; flex-direction: column">
       <v-card-text style="overflow: auto; flex: 1">
+        <template v-if="mergerfsSettingsDialog.pool?.parity_devices?.length > 0">
         <span class="text-title-medium font-weight-medium">{{ $t('snapraid schedules') }}</span>
         <div class="d-flex align-center mt-2 mb-4">
           <v-switch v-model="mergerfsSettingsDialog.sync.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
@@ -1508,8 +1509,9 @@
           />
         </div>
         <v-divider class="mt-6 mb-4"></v-divider>
+        </template>
         <span class="text-title-medium font-weight-medium">{{ $t('options') }}</span>
-        <v-switch v-model="mergerfsSettingsDialog.sync.stop_applications" :label="$t('stop applications during sync')" class="mt-2" hide-details="auto" density="compact" color="green" inset />
+        <v-switch v-if="mergerfsSettingsDialog.pool?.parity_devices?.length > 0" v-model="mergerfsSettingsDialog.sync.stop_applications" :label="$t('stop applications during sync')" class="mt-2" hide-details="auto" density="compact" color="green" inset />
         <v-text-field v-model="mergerfsSettingsDialog.minfreespace" :label="$t('minfreespace')" hide-details="auto" density="compact" class="mt-4" />
         <v-text-field v-model="mergerfsSettingsDialog.global_options" :label="$t('global options')" hide-details="auto" density="compact" class="mt-4" />
         <v-divider class="mt-4 mb-4"></v-divider>
@@ -1634,6 +1636,7 @@
   <v-dialog v-model="nonraidSettingsDialog.value" max-width="600" persistent>
     <v-card class="pa-0" :title="t('nonraid settings')" prepend-icon="mdi-cog" style="max-height: 70vh; display: flex; flex-direction: column">
       <v-card-text style="overflow: auto; flex: 1">
+        <template v-if="nonraidSettingsDialog.pool?.parity_devices?.length > 0">
         <span class="text-title-medium font-weight-medium">{{ $t('nonraid schedules') }}</span>
         <div class="d-flex align-center mb-4 mt-4">
           <v-switch v-model="nonraidSettingsDialog.check.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
@@ -1650,6 +1653,7 @@
         </div>
 
         <v-divider class="mt-6 mb-4"></v-divider>
+        </template>
 
         <span class="text-title-medium font-weight-medium">{{ $t('usage alerts') }}</span>
         <v-row class="mt-4">
