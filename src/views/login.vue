@@ -1,6 +1,6 @@
 <template>
-  <div class="login">
-    <aside class="panel" :class="{ 'panel--dark': isDark }">
+  <div class="login" :class="{ 'login--dark': isDark }">
+    <aside class="panel">
       <v-img :src="mosWhite" alt="MOS Logo" width="110" class="panel__logo" contain />
       <div class="bays" aria-hidden="true">
         <div v-for="bay in bays" :key="bay.id" class="bay">
@@ -11,7 +11,7 @@
       <p class="panel__slogan">{{ t('mos slogan') }}</p>
     </aside>
 
-    <main class="side" :class="{ 'side--dark': isDark }">
+    <main class="side">
       <div class="side__inner">
         <h1 class="eyebrow">{{ t('login') }}</h1>
         <div class="box">
@@ -124,23 +124,24 @@ const login = async () => {
 
 <style scoped>
 .login {
+  --panel-bg: #123a2c;
+  --side-bg: rgb(var(--v-theme-surface));
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 58fr 42fr;
+  grid-template-columns: minmax(340px, 1fr) minmax(0, 2fr);
+}
+.login--dark {
+  --side-bg: color-mix(in srgb, rgb(var(--v-theme-surface)) 70%, black);
 }
 
 .panel {
-  --panel-fg: var(--v-theme-surface);
-  background: rgb(var(--v-theme-on-surface));
+  --panel-fg: 255, 255, 255;
+  background: var(--panel-bg);
   color: rgb(var(--panel-fg));
   padding: 48px;
   display: flex;
   flex-direction: column;
   gap: 48px;
-}
-.panel--dark {
-  --panel-fg: var(--v-theme-on-surface);
-  background: color-mix(in srgb, rgb(var(--v-theme-surface)) 90%, white);
 }
 .panel__logo {
   flex: 0 0 auto;
@@ -157,13 +158,15 @@ const login = async () => {
 
 .bays {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   max-width: 560px;
   margin-top: auto;
 }
 .bay {
   position: relative;
+  min-width: 0;
+  overflow: hidden;
   aspect-ratio: 4 / 1;
   border: 1px solid rgba(var(--panel-fg), 0.28);
   border-radius: 3px;
@@ -185,10 +188,10 @@ const login = async () => {
   background: rgba(var(--panel-fg), 0.18);
 }
 .led.on {
-  background: rgb(var(--v-theme-primary));
+  background: #7be0a4;
 }
 .led.pulse {
-  background: rgb(var(--v-theme-primary));
+  background: #7be0a4;
   animation: breathe ease-in-out infinite;
 }
 
@@ -203,12 +206,12 @@ const login = async () => {
 }
 
 .side {
+  --side-pad: clamp(32px, 6vw, 96px);
+  position: relative;
+  background: var(--side-bg);
   display: flex;
   align-items: center;
-  padding: 48px clamp(32px, 6vw, 96px);
-}
-.side--dark {
-  background: color-mix(in srgb, rgb(var(--v-theme-surface)) 70%, black);
+  padding: 48px var(--side-pad);
 }
 .box {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
@@ -216,6 +219,7 @@ const login = async () => {
   padding: 28px 28px 24px;
 }
 .side__inner {
+  position: relative;
   width: 100%;
   max-width: 360px;
 }
@@ -275,9 +279,10 @@ const login = async () => {
     height: 38%;
   }
   .side {
-    align-items: center;
+    align-items: flex-start;
     padding: 32px 24px 40px;
   }
+
   .side__inner {
     max-width: 440px;
     margin: 0 auto;

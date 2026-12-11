@@ -214,7 +214,7 @@ const byteFormats = ref([
 const selectedByteFormat = ref('');
 const expiryDays = ref(1);
 const theme = useTheme();
-const color = ref(theme.themes.value[theme.global.name.value].colors.primary || '#1976D2');
+const color = ref(theme.themes.value[theme.global.name.value].colors.primary || '#1F8556');
 const darkMode = ref(null);
 const hideInactiveMenus = ref(false);
 const groupMenus = ref(false);
@@ -338,7 +338,7 @@ const setDarkMode = async (targetTheme) => {
       } else {
         theme.change(result.darkmode);
       }
-      theme.themes.value[theme.global.name.value].colors.primary = result.primary_color || '#1976D2';
+      theme.themes.value[theme.global.name.value].colors.primary = result.primary_color || '#1F8556';
     }
   } catch {}
 };

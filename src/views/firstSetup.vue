@@ -141,7 +141,7 @@ const byteFormats = ref([
   { value: 'decimal', title: t('decimal') },
 ]);
 const selectedByteFormat = ref('binary');
-const color = ref('#1976D2');
+const color = ref('#1F8556');
 let step = ref(1);
 const step1Error = ref(false);
 const step2Error = ref(false);

@@ -76,7 +76,7 @@ const vuetify = createVuetify({
       light: {
         dark: false,
         colors: {
-          primary: '#1976D2',
+          primary: '#1F8556',
           'on-primary': '#ffffff',
           secondary: colors.teal.darken4,
           'on-secondary': '#ffffff',
@@ -85,7 +85,7 @@ const vuetify = createVuetify({
       dark: {
         dark: true,
         colors: {
-          primary: '#1976D2',
+          primary: '#1F8556',
           'on-primary': '#000000',
           secondary: colors.teal.darken3,
           'on-secondary': '#000000',

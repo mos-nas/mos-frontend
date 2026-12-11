@@ -2,7 +2,7 @@ import { useTheme } from 'vuetify';
 import { useI18n } from 'vue-i18n';
 import type { AuthUser } from './useAuth';
 
-const DEFAULT_PRIMARY = '#1976D2';
+const DEFAULT_PRIMARY = '#1F8556';
 
 export function useAppearance() {
   const theme = useTheme();
