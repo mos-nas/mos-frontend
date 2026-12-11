@@ -1,50 +1,41 @@
 <template>
-  <div :class="$vuetify.display.mdAndUp ? 'login-wrap' : 'login-wrap-mobile'" class="d-flex">
-    <v-container class="py-10" max-width="1200">
-        <v-row align="center" justify="center" no-gutters class="w-100" :style="$vuetify.display.mdAndUp ? 'min-height: 600px;' : ''">
-        <!-- Left side -->
-        <v-col cols="12" sm="5" class="pa-5 d-flex flex-column justify-center align-center text-center left-col">
-          <div class="brand centered">
-            <v-img :src="logoColorThemed" alt="MOS Logo" width="200" class="mx-auto mb-6" contain />
-            <h1 class="brand__title">{{ t('mos portal') }}</h1>
-            <p class="brand__copy">{{ t('mos slogan') }}</p>
-          </div>
-        </v-col>
+  <div class="login">
+    <aside class="panel" :class="{ 'panel--dark': isDark }">
+      <v-img :src="mosWhite" alt="MOS Logo" width="110" class="panel__logo" contain />
+      <div class="bays" aria-hidden="true">
+        <div v-for="bay in bays" :key="bay.id" class="bay">
+          <span class="bay__handle" />
+          <span class="led" :class="bay.state" :style="{ animationDelay: bay.delay, animationDuration: bay.duration }" />
+        </div>
+      </div>
+      <p class="panel__slogan">{{ t('mos slogan') }}</p>
+    </aside>
 
-        <!-- Vertical Divider -->
-        <v-col cols="auto" class="d-none d-sm-flex align-self-stretch px-0">
-          <v-divider vertical />
-        </v-col>
-
-        <!-- Right side -->
-        <v-col cols="12" sm="5" class="pa-5 d-flex align-center">
-          <v-card class="elevated" elevation="8" style="width: 100%">
-            <v-card-text class="pa-6">
-              <h2>{{ t('login') }}</h2>
-              <p class="text-medium-emphasis mb-6 text-body-2">{{ t('welcome back') }}</p>
-              <v-form ref="formRef" v-model="isValid" @submit.prevent="onSubmit" @keydown.enter="onSubmit">
-                <v-text-field v-model.trim="username" :label="t('username') || 'Username'" autocomplete="username" variant="outlined" density="comfortable" :rules="[rules.required]" class="mb-3" />
-                <v-text-field
-                  v-model="password"
-                  :label="t('password') || 'Password'"
-                  :type="showPassword ? 'text' : 'password'"
-                  :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
-                  autocomplete="current-password"
-                  variant="outlined"
-                  density="comfortable"
-                  :rules="[rules.required]"
-                  @click:append-inner="showPassword = !showPassword"
-                  class="mb-1"
-                />
-                <v-btn type="submit" block size="large" :loading="loading" :disabled="!isValid || loading">
-                  {{ t('login') }}
-                </v-btn>
-              </v-form>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-    </v-container>
+    <main class="side" :class="{ 'side--dark': isDark }">
+      <div class="side__inner">
+        <h1 class="eyebrow">{{ t('login') }}</h1>
+        <div class="box">
+          <v-form ref="formRef" v-model="isValid" @submit.prevent="onSubmit" @keydown.enter="onSubmit">
+            <v-text-field v-model.trim="username" :label="t('username') || 'Username'" autocomplete="username" variant="underlined" class="mb-4" :rules="[rules.required]" />
+            <v-text-field
+              v-model="password"
+              :label="t('password') || 'Password'"
+              :type="showPassword ? 'text' : 'password'"
+              :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
+              autocomplete="current-password"
+              variant="underlined"
+              :rules="[rules.required]"
+              @click:append-inner="showPassword = !showPassword"
+              class="mb-6"
+            />
+            <v-btn type="submit" block size="large" flat rounded="sm" color="primary" :loading="loading" :disabled="!isValid || loading">
+              {{ t('login') }}
+            </v-btn>
+          </v-form>
+        </div>
+        <p class="side__meta">{{ t('mos portal') }} · {{ hostname }}</p>
+      </div>
+    </main>
   </div>
 </template>
 
@@ -56,7 +47,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { showSnackbarError, showSnackbarSuccess } from '@/composables/snackbar';
 import { useAuth } from '@/composables/useAuth';
 import { useAppearance } from '@/composables/useAppearance';
-import mosBlack from '/mos_black.png';
 import mosWhite from '/mos_white.png';
 
 const { t } = useI18n();
@@ -72,9 +62,17 @@ const loading = ref(false);
 const isValid = ref(false);
 const formRef = ref(null);
 
-const logoColorThemed = computed(() => {
-  return theme.global.name.value === 'dark' ? mosWhite : mosBlack;
-});
+const isDark = computed(() => theme.global.current.value.dark);
+
+const hostname = window.location.hostname;
+
+const ledStates = ['off', 'on', 'off', 'off', 'pulse', 'on', 'off', 'off', 'on', 'off', 'pulse', 'off', 'off', 'on', 'off', 'on'];
+const bays = ledStates.map((state, i) => ({
+  id: i,
+  state,
+  delay: `${((i * 7) % 11) * 0.45}s`,
+  duration: `${2.4 + ((i * 5) % 7) * 0.35}s`,
+}));
 
 const rules = {
   required: (v) => !!v || v === 0 || t('required') || 'Required',
@@ -125,40 +123,173 @@ const login = async () => {
 </script>
 
 <style scoped>
-.login-wrap {
+.login {
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--v-theme-primary) 6%, transparent) 0%, transparent 30%),
-    linear-gradient(90deg, color-mix(in oklab, var(--v-theme-secondary) 5%, transparent) 0%, transparent 40%);
-}
-.login-wrap-mobile {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--v-theme-primary) 6%, transparent) 0%, transparent 30%),
-    linear-gradient(90deg, color-mix(in oklab, var(--v-theme-secondary) 5%, transparent) 0%, transparent 40%);  
+  display: grid;
+  grid-template-columns: 58fr 42fr;
 }
 
-.elevated {
-  border-radius: 16px;
-  background: var(--v-theme-surface);
-  border: 1px solid color-mix(in oklab, var(--v-theme-on-surface) 10%, transparent);
+.panel {
+  --panel-fg: var(--v-theme-surface);
+  background: rgb(var(--v-theme-on-surface));
+  color: rgb(var(--panel-fg));
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
 }
-
-.brand__title {
+.panel--dark {
+  --panel-fg: var(--v-theme-on-surface);
+  background: color-mix(in srgb, rgb(var(--v-theme-surface)) 90%, white);
+}
+.panel__logo {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.panel__slogan {
+  margin-top: auto;
+  font-size: clamp(32px, 4.5vw, 64px);
   font-weight: 700;
-  font-size: clamp(24px, 3vw, 36px);
-  line-height: 1.10;
-}
-.brand__copy {
-  opacity: 0.8;
-  max-width: 40ch;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  max-width: 12ch;
 }
 
-@media (min-width: 800px) {
-  .left-col {
-    border-right: 1px solid color-mix(in oklab, var(--v-theme-on-surface) 10%, transparent);
+.bays {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 560px;
+  margin-top: auto;
+}
+.bay {
+  position: relative;
+  aspect-ratio: 4 / 1;
+  border: 1px solid rgba(var(--panel-fg), 0.28);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+}
+.bay__handle {
+  width: 38%;
+  height: 2px;
+  background: rgba(var(--panel-fg), 0.28);
+  border-radius: 1px;
+}
+.led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(var(--panel-fg), 0.18);
+}
+.led.on {
+  background: rgb(var(--v-theme-primary));
+}
+.led.pulse {
+  background: rgb(var(--v-theme-primary));
+  animation: breathe ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  padding: 48px clamp(32px, 6vw, 96px);
+}
+.side--dark {
+  background: color-mix(in srgb, rgb(var(--v-theme-surface)) 70%, black);
+}
+.box {
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
+  border-radius: 6px;
+  padding: 28px 28px 24px;
+}
+.side__inner {
+  width: 100%;
+  max-width: 360px;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 32px;
+}
+.side__meta {
+  margin-top: 40px;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12px;
+  opacity: 0.5;
+}
+
+@media (max-width: 799px) {
+  .login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .panel {
+    padding: 28px 24px 32px;
+    gap: 24px;
+  }
+  .panel__logo {
+    width: 88px;
+  }
+  .panel__slogan {
+    margin-top: 0;
+    font-size: 28px;
+    max-width: none;
+  }
+  .bays {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 0;
+    max-width: none;
+    order: 3;
+  }
+  .panel__slogan {
+    order: 2;
+  }
+  .bay {
+    aspect-ratio: 1 / 2;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+  .bay:nth-child(n + 9) {
+    display: none;
+  }
+  .bay__handle {
+    width: 2px;
+    height: 38%;
+  }
+  .side {
+    align-items: center;
+    padding: 32px 24px 40px;
+  }
+  .side__inner {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  .box {
+    padding: 20px 20px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .led.pulse {
+    animation: none;
   }
 }
 </style>

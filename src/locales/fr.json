@@ -1643,6 +1643,7 @@
   "btrfs settings": "Paramètres BTRFS",
   "mergerfs settings": "Paramètres Mergerfs",
   "nonraid settings": "Paramètres NonRaid",
+  "single settings": "Paramètres Single",
   "usage alert settings could not be saved": "Impossible d'enregistrer les paramètres des alertes d'utilisation",
   "usage alert settings saved successfully": "Paramètres des alertes d'utilisation enregistrés avec succès",
   "sleep all": "Mettre tout en veille",

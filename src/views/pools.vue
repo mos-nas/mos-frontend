@@ -143,7 +143,7 @@
                     </template>
 
                     <!-- Pool Settings -->
-                    <v-list-item v-if="pool.type !== 'single' && pool.type !== 'xfs' && pool.type !== 'ext4'" @click="openPoolSettingsDialog(pool)">
+                    <v-list-item @click="openPoolSettingsDialog(pool)">
                       <template #prepend>
                         <v-icon size="18">mdi-cog</v-icon>
                       </template>
@@ -1468,50 +1468,59 @@
     <v-card class="pa-0" :title="t('mergerfs settings')" prepend-icon="mdi-cog" style="max-height: 70vh; display: flex; flex-direction: column">
       <v-card-text style="overflow: auto; flex: 1">
         <template v-if="mergerfsSettingsDialog.pool?.parity_devices?.length > 0">
-        <span class="text-title-medium font-weight-medium">{{ $t('snapraid schedules') }}</span>
-        <div class="d-flex align-center mt-2 mb-4">
-          <v-switch v-model="mergerfsSettingsDialog.sync.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
-          <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('sync') }}</span>
-          <v-text-field
-            v-model="mergerfsSettingsDialog.sync.schedule"
-            :label="$t('sync schedule (cron)')"
-            :disabled="!mergerfsSettingsDialog.sync.enabled"
-            hide-details="auto"
-            density="compact"
-            append-inner-icon="mdi-calendar-clock"
-            @click:append-inner="openCronDialog(mergerfsSettingsDialog.sync.schedule, (schedule) => (mergerfsSettingsDialog.sync.schedule = schedule))"
-          />
-        </div>
-        <div class="d-flex align-center mb-4">
-          <v-switch v-model="mergerfsSettingsDialog.sync.check.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
-          <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('check') }}</span>
-          <v-text-field
-            v-model="mergerfsSettingsDialog.sync.check.schedule"
-            :label="$t('check schedule (cron)')"
-            :disabled="!mergerfsSettingsDialog.sync.check.enabled"
-            hide-details="auto"
-            density="compact"
-            append-inner-icon="mdi-calendar-clock"
-            @click:append-inner="openCronDialog(mergerfsSettingsDialog.sync.check.schedule, (schedule) => (mergerfsSettingsDialog.sync.check.schedule = schedule))"
-          />
-        </div>
-        <div class="d-flex align-center mb-4">
-          <v-switch v-model="mergerfsSettingsDialog.sync.scrub.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
-          <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('scrub') }}</span>
-          <v-text-field
-            v-model="mergerfsSettingsDialog.sync.scrub.schedule"
-            :label="$t('scrub schedule (cron)')"
-            :disabled="!mergerfsSettingsDialog.sync.scrub.enabled"
-            hide-details="auto"
-            density="compact"
-            append-inner-icon="mdi-calendar-clock"
-            @click:append-inner="openCronDialog(mergerfsSettingsDialog.sync.scrub.schedule, (schedule) => (mergerfsSettingsDialog.sync.scrub.schedule = schedule))"
-          />
-        </div>
-        <v-divider class="mt-6 mb-4"></v-divider>
+          <span class="text-title-medium font-weight-medium">{{ $t('snapraid schedules') }}</span>
+          <div class="d-flex align-center mt-2 mb-4">
+            <v-switch v-model="mergerfsSettingsDialog.sync.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
+            <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('sync') }}</span>
+            <v-text-field
+              v-model="mergerfsSettingsDialog.sync.schedule"
+              :label="$t('sync schedule (cron)')"
+              :disabled="!mergerfsSettingsDialog.sync.enabled"
+              hide-details="auto"
+              density="compact"
+              append-inner-icon="mdi-calendar-clock"
+              @click:append-inner="openCronDialog(mergerfsSettingsDialog.sync.schedule, (schedule) => (mergerfsSettingsDialog.sync.schedule = schedule))"
+            />
+          </div>
+          <div class="d-flex align-center mb-4">
+            <v-switch v-model="mergerfsSettingsDialog.sync.check.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
+            <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('check') }}</span>
+            <v-text-field
+              v-model="mergerfsSettingsDialog.sync.check.schedule"
+              :label="$t('check schedule (cron)')"
+              :disabled="!mergerfsSettingsDialog.sync.check.enabled"
+              hide-details="auto"
+              density="compact"
+              append-inner-icon="mdi-calendar-clock"
+              @click:append-inner="openCronDialog(mergerfsSettingsDialog.sync.check.schedule, (schedule) => (mergerfsSettingsDialog.sync.check.schedule = schedule))"
+            />
+          </div>
+          <div class="d-flex align-center mb-4">
+            <v-switch v-model="mergerfsSettingsDialog.sync.scrub.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
+            <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('scrub') }}</span>
+            <v-text-field
+              v-model="mergerfsSettingsDialog.sync.scrub.schedule"
+              :label="$t('scrub schedule (cron)')"
+              :disabled="!mergerfsSettingsDialog.sync.scrub.enabled"
+              hide-details="auto"
+              density="compact"
+              append-inner-icon="mdi-calendar-clock"
+              @click:append-inner="openCronDialog(mergerfsSettingsDialog.sync.scrub.schedule, (schedule) => (mergerfsSettingsDialog.sync.scrub.schedule = schedule))"
+            />
+          </div>
+          <v-divider class="mt-6 mb-4"></v-divider>
         </template>
         <span class="text-title-medium font-weight-medium">{{ $t('options') }}</span>
-        <v-switch v-if="mergerfsSettingsDialog.pool?.parity_devices?.length > 0" v-model="mergerfsSettingsDialog.sync.stop_applications" :label="$t('stop applications during sync')" class="mt-2" hide-details="auto" density="compact" color="green" inset />
+        <v-switch
+          v-if="mergerfsSettingsDialog.pool?.parity_devices?.length > 0"
+          v-model="mergerfsSettingsDialog.sync.stop_applications"
+          :label="$t('stop applications during sync')"
+          class="mt-2"
+          hide-details="auto"
+          density="compact"
+          color="green"
+          inset
+        />
         <v-text-field v-model="mergerfsSettingsDialog.minfreespace" :label="$t('minfreespace')" hide-details="auto" density="compact" class="mt-4" />
         <v-text-field v-model="mergerfsSettingsDialog.global_options" :label="$t('global options')" hide-details="auto" density="compact" class="mt-4" />
         <v-divider class="mt-4 mb-4"></v-divider>
@@ -1637,22 +1646,22 @@
     <v-card class="pa-0" :title="t('nonraid settings')" prepend-icon="mdi-cog" style="max-height: 70vh; display: flex; flex-direction: column">
       <v-card-text style="overflow: auto; flex: 1">
         <template v-if="nonraidSettingsDialog.pool?.parity_devices?.length > 0">
-        <span class="text-title-medium font-weight-medium">{{ $t('nonraid schedules') }}</span>
-        <div class="d-flex align-center mb-4 mt-4">
-          <v-switch v-model="nonraidSettingsDialog.check.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
-          <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('check') }}</span>
-          <v-text-field
-            v-model="nonraidSettingsDialog.check.schedule"
-            :label="$t('check schedule (cron)')"
-            :disabled="!nonraidSettingsDialog.check.enabled"
-            hide-details="auto"
-            density="compact"
-            append-inner-icon="mdi-calendar-clock"
-            @click:append-inner="openCronDialog(nonraidSettingsDialog.check.schedule, (schedule) => (nonraidSettingsDialog.check.schedule = schedule))"
-          />
-        </div>
+          <span class="text-title-medium font-weight-medium">{{ $t('nonraid schedules') }}</span>
+          <div class="d-flex align-center mb-4 mt-4">
+            <v-switch v-model="nonraidSettingsDialog.check.enabled" hide-details="auto" density="compact" color="green" inset class="mr-2 flex-grow-0" />
+            <span class="text-body-1 mr-4" style="min-width: 60px">{{ $t('check') }}</span>
+            <v-text-field
+              v-model="nonraidSettingsDialog.check.schedule"
+              :label="$t('check schedule (cron)')"
+              :disabled="!nonraidSettingsDialog.check.enabled"
+              hide-details="auto"
+              density="compact"
+              append-inner-icon="mdi-calendar-clock"
+              @click:append-inner="openCronDialog(nonraidSettingsDialog.check.schedule, (schedule) => (nonraidSettingsDialog.check.schedule = schedule))"
+            />
+          </div>
 
-        <v-divider class="mt-6 mb-4"></v-divider>
+          <v-divider class="mt-6 mb-4"></v-divider>
         </template>
 
         <span class="text-title-medium font-weight-medium">{{ $t('usage alerts') }}</span>
@@ -1751,6 +1760,30 @@
       <v-card-actions style="flex-shrink: 0">
         <v-btn @click="nonraidSettingsDialog.value = false" color="onPrimary">{{ $t('cancel') }}</v-btn>
         <v-btn @click="saveNonraidSettings()" color="onPrimary">
+          {{ $t('save') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <!-- Single Settings Dialog -->
+  <v-dialog v-model="singleSettingsDialog.value" max-width="600" persistent>
+    <v-card class="pa-0" :title="t('single settings')" prepend-icon="mdi-cog">
+      <v-card-text>
+        <span class="text-title-medium font-weight-medium">{{ $t('usage alerts') }}</span>
+        <v-row class="mt-4">
+          <v-col cols="12" md="6">
+            <v-text-field v-model="singleSettingsDialog.usage_alert.warning" :label="$t('warning')" type="number" suffix="%" hide-details="auto" />
+          </v-col>
+          <v-col cols="12" md="6">
+            <v-text-field v-model="singleSettingsDialog.usage_alert.alert" :label="$t('alert')" type="number" suffix="%" hide-details="auto" />
+          </v-col>
+        </v-row>
+      </v-card-text>
+      <v-divider />
+      <v-card-actions>
+        <v-btn @click="singleSettingsDialog.value = false" color="onPrimary">{{ $t('cancel') }}</v-btn>
+        <v-btn @click="saveSingleSettings()" color="onPrimary">
           {{ $t('save') }}
         </v-btn>
       </v-card-actions>
@@ -2101,6 +2134,14 @@ const nonraidSettingsDialog = reactive({
   spindown: {
     data_devices: [],
     parity_devices: [],
+  },
+});
+const singleSettingsDialog = reactive({
+  value: false,
+  pool: null,
+  usage_alert: {
+    warning: 85,
+    alert: 90,
   },
 });
 const createVpoolDialog = reactive({
@@ -2502,6 +2543,8 @@ const openPoolSettingsDialog = async (pool) => {
     openNonraidSettingsDialog(pool);
   } else if (pool.type === 'btrfs') {
     openBtrfsSettingsDialog(pool);
+  } else if (['single', 'ext4', 'xfs'].includes(pool.type)) {
+    openSingleSettingsDialog(pool);
   }
 };
 const openBtrfsSettingsDialog = (pool) => {
@@ -2612,6 +2655,14 @@ const openNonraidSettingsDialog = (pool) => {
     .map((d) => ({ slot: d.slot, device: d.device, value: d.spindown }));
 
   nonraidSettingsDialog.value = true;
+};
+const openSingleSettingsDialog = (pool) => {
+  singleSettingsDialog.pool = pool;
+  singleSettingsDialog.usage_alert = {
+    warning: pool.config?.usage_alert ? pool.config.usage_alert.warning : 85,
+    alert: pool.config?.usage_alert ? pool.config.usage_alert.alert : 90,
+  };
+  singleSettingsDialog.value = true;
 };
 const openCreateVPoolDialog = () => {
   createVpoolDialog.value = true;
@@ -3234,6 +3285,21 @@ const saveNonraidSettings = async () => {
     });
     getPools();
     nonraidSettingsDialog.value = false;
+  } catch {}
+};
+
+const saveSingleSettings = async () => {
+  try {
+    await call(`/api/v1/pools/${singleSettingsDialog.pool.id}/config`, {
+      method: 'PATCH',
+      body: {
+        usage_alert: singleSettingsDialog.usage_alert,
+      },
+      errorLabel: t('single settings could not be saved'),
+      successLabel: t('single settings saved successfully'),
+    });
+    getPools();
+    singleSettingsDialog.value = false;
   } catch {}
 };
 

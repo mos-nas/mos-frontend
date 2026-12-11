@@ -6,7 +6,6 @@ declare const __WS_BASE_URL__: string | undefined;
 
 const RECONNECT_MAX_DELAY = 15000;
 const RECONNECT_BASE_DELAY = 1000;
-const PUSH_READY_TIMEOUT = 3000;
 
 const notificationsBadge = ref(false);
 
@@ -18,9 +17,6 @@ let pushEnabled = false;
 let swListenerAttached = false;
 
 const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
-const withTimeout = <T>(promise: Promise<T>, ms: number) =>
-  Promise.race([promise, new Promise<never>((_, reject) => window.setTimeout(() => reject(new Error('timeout')), ms))]);
 
 const urlBase64ToUint8Array = (base64String: string) => {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -203,7 +199,8 @@ export function useNotifications() {
     const headers = authHeaders(true);
 
     try {
-      const registration = await withTimeout(navigator.serviceWorker.ready, PUSH_READY_TIMEOUT);
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (!registration) return;
       const subscription = await registration.pushManager.getSubscription();
       if (!subscription) return;
 
@@ -217,7 +214,7 @@ export function useNotifications() {
 
       await subscription.unsubscribe();
     } catch (e) {
-      showSnackbarError('Failed to unsubscribe from push notifications: ' + errorMessage(e));
+      console.error('Failed to unsubscribe from push notifications:', e);
     }
   };
 

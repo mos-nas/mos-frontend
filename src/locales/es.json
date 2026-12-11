@@ -1668,6 +1668,7 @@
   "btrfs settings": "Configuración BTRFS",
   "mergerfs settings": "Configuración Mergerfs",
   "nonraid settings": "Configuración NonRaid",
+  "single settings": "Configuración Single",
   "usage alert settings could not be saved": "No se pudo guardar la configuración de alertas de uso",
   "usage alert settings saved successfully": "Configuración de alertas de uso guardada correctamente",
   "sleep all": "Poner todos en reposo",

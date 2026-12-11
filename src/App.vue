@@ -70,10 +70,20 @@ router
 
 const layout = computed(() => (route.meta.layout === 'blank' ? RouterView : AppShell));
 
-applyStoredAppearance();
+if (isLoggedIn.value) {
+  applyStoredAppearance();
+} else {
+  applySystemDefaults();
+}
 
 watch(isLoggedIn, (loggedIn) => {
   if (!loggedIn) {
+    applySystemDefaults();
+  }
+});
+
+window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (!isLoggedIn.value) {
     applySystemDefaults();
   }
 });
