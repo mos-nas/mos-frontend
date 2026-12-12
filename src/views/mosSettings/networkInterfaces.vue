@@ -157,11 +157,80 @@
                 <span class="text-title-medium font-weight-medium">{{ $t('bridge') }}</span>
               </div>
               <v-row>
-                <v-col cols="12">
-                  <v-text-field :label="$t('bridge')" v-model="findBridgeForInterface(iface).name" variant="outlined" hide-details="auto"></v-text-field>
-                </v-col>
-              </v-row>
-            </template>
+                              <v-col cols="12">
+                                <v-text-field :label="$t('bridge')" v-model="findBridgeForInterface(iface).name" variant="outlined" hide-details="auto"></v-text-field>
+                              </v-col>
+                            </v-row>
+                            <v-divider class="my-4"></v-divider>
+                            <div class="d-flex align-center mb-2">
+                              <span class="text-title-medium font-weight-medium">{{ $t('ipv4') }}</span>
+                            </div>
+                            <v-row v-if="iface.ipv4 && iface.ipv4.length > 0">
+                              <v-col cols="12">
+                                <v-switch :label="$t('ipv4 dhcp')" v-model="iface.ipv4[0].dhcp" inset density="compact" color="green" hide-details="auto"></v-switch>
+                              </v-col>
+                              <template v-if="!iface.ipv4[0].dhcp">
+                                <v-col cols="12">
+                                  <v-row>
+                                    <v-col cols="12" md="6">
+                                      <v-text-field :label="$t('ipv4 address')" v-model="iface.ipv4[0].address" variant="outlined" hide-details="auto"></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="3">
+                                      <v-text-field :label="$t('cidr')" v-model="iface.ipv4[0].cidr" variant="outlined" hide-details="auto" min="0" max="32" type="number"></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="3">
+                                      <v-text-field :label="$t('mtu')" v-model="iface.ipv4[0].mtu" variant="outlined" hide-details="auto" type="number"></v-text-field>
+                                    </v-col>
+                                  </v-row>
+                                </v-col>
+                                <v-col cols="12">
+                                  <v-row>
+                                    <v-col cols="12" md="6">
+                                      <v-text-field :label="$t('ipv4 gateway')" v-model="iface.ipv4[0].gateway" variant="outlined" hide-details="auto"></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="6">
+                                      <v-text-field :label="$t('ipv4 dns (comma separated)')" v-model="getIfaceIpDnsString(iface, 'ipv4').value" variant="outlined" hide-details="auto"></v-text-field>
+                                    </v-col>
+                                  </v-row>
+                                </v-col>
+                              </template>
+                            </v-row>
+                            <div class="d-flex align-center mb-2 mt-4">
+                              <span class="text-title-medium font-weight-medium mr-4">{{ $t('ipv6') }}</span>
+                            </div>
+                            <v-switch
+                              :label="$t('enable ipv6')"
+                              color="green"
+                              inset
+                              density="compact"
+                              hide-details="auto"
+                              :model-value="iface.ipv6 && iface.ipv6.length > 0"
+                              @update:model-value="changeIPv6Enabled(iface, $event)"
+                            ></v-switch>
+                            <v-row v-if="iface.ipv6 && iface.ipv6.length > 0">
+                              <v-col cols="12">
+                                <v-btn-toggle :model-value="iface.ipv6[0].mode" @update:model-value="(val) => setIpv6Mode(iface.ipv6[0], val)" mandatory density="compact" color="green">
+                                  <v-btn value="slaac">{{ $t('slaac') }}</v-btn>
+                                  <v-btn value="dhcp">{{ $t('dhcp') }}</v-btn>
+                                  <v-btn value="static">{{ $t('static') }}</v-btn>
+                                </v-btn-toggle>
+                                <div v-if="iface.ipv6[0] && iface.ipv6[0].mode === 'slaac'" class="text-caption text-medium-emphasis mt-1">
+                                  {{ $t('slaac assigns the address automatically based on the mac address') }}
+                                </div>
+                              </v-col>
+                              <template v-if="iface.ipv6[0].mode === 'static'">
+                                <v-col cols="12" md="6">
+                                  <v-text-field :label="$t('ipv6 address')" v-model="iface.ipv6[0].address" variant="outlined" hide-details="auto"></v-text-field>
+                                </v-col>
+                                <v-col cols="12" md="6">
+                                  <v-text-field :label="$t('ipv6 gateway')" v-model="iface.ipv6[0].gateway" variant="outlined" hide-details="auto"></v-text-field>
+                                </v-col>
+                                <v-col cols="12">
+                                  <v-text-field :label="$t('ipv6 dns (comma separated)')" v-model="getIfaceIpDnsString(iface, 'ipv6').value" variant="outlined" hide-details="auto"></v-text-field>
+                                </v-col>
+                              </template>
+                            </v-row>
+                          </template>
 
             <!-- BRIDGE -->
             <template v-else-if="iface.type === 'bridge'">
