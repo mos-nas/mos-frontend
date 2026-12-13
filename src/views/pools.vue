@@ -16,9 +16,13 @@
                 <span :class="{ 'drag-handle': !pool.external }" class="mr-2" style="cursor: grab; line-height: 1" aria-label="drag handle" aria-hidden>
                   <v-icon size="18">mdi-drag</v-icon>
                 </span>
-                <span class="font-weight-medium text-truncate text-h6">{{ pool.name }}</span>
-                <v-icon v-if="pool.config.encrypted" size="16" class="ml-1" color="grey" aria-label="locked">mdi-lock</v-icon>
-                <span v-if="pool.mountPoint" class="text-caption text-medium-emphasis ml-2 d-none d-sm-inline text-truncate" style="max-width: 200px">{{ pool.mountPoint }}</span>
+                <div class="d-flex flex-column" style="min-width: 0">
+                  <div class="d-flex align-center">
+                    <span class="font-weight-medium text-truncate text-h6">{{ pool.name }}</span>
+                    <v-icon v-if="pool.config.encrypted" size="16" class="ml-1" color="grey" aria-label="locked">mdi-lock</v-icon>
+                  </div>
+                  <span v-if="pool.mountPoint" class="text-caption text-medium-emphasis text-truncate" style="line-height: 1.2">{{ pool.mountPoint }}</span>
+                </div>
                 <v-spacer />
                 <v-tooltip location="top">
                   <template #activator="{ props }">
@@ -174,10 +178,9 @@
               <div v-if="(pool.data_devices && pool.data_devices.length > 0) || (pool.parity_devices && pool.parity_devices.length > 0)">
                 <v-divider />
                 <v-table density="compact" class="pool-devices-table" style="background-color: transparent">
-                  <thead>
-                    <tr style="background-color: rgba(0, 0, 0, 0.04)">
-                      <th class="text-caption" style="width: 42px"></th>
-                      <th class="text-caption">
+                  <tbody>
+                    <tr style="background-color: transparent">
+                      <td colspan="3" class="px-3 py-0 text-caption text-medium-emphasis" style="font-size: 0.65rem !important; letter-spacing: 0.06em; text-transform: uppercase; height: 22px">
                         {{ $t('disks') }}
                         <v-tooltip v-if="pool.status?.scrub_operation" location="top">
                           <template #activator="{ props }">
@@ -209,12 +212,8 @@
                           <br />
                           {{ $t('errors') }}: {{ pool.status.balance_progress?.errors }}
                         </v-tooltip>
-                      </th>
-                      <th class="text-caption" style="width: 60%">{{ $t('usage') }}</th>
-                      <th class="text-caption text-right pr-2" style="width: 60px">{{ $t('fs') }}</th>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
                     <tr v-for="data_device in pool.data_devices" :key="data_device.id">
                       <td class="pa-1 text-center">
                         <v-icon
@@ -228,13 +227,13 @@
                           {{ getDiskIcon(data_device.diskType.type) }}
                         </v-icon>
                       </td>
-                      <td class="pa-1 text-body-2 text-truncate" style="max-width: 120px">
-                        <div>{{ data_device.device }}</div>
+                      <td class="pa-1 text-body-2 text-truncate" style="max-width: 160px">
+                        <div>{{ data_device.device }} <v-chip class="ml-1" size="x-small" variant="tonal" label>{{ data_device.filesystem }}</v-chip></div>
                         <div class="text-caption text-medium-emphasis text-truncate">
-                          <span>{{ data_device.mountPoint }}</span>
+                          <span>{{ data_device.description }}</span>
                         </div>
                       </td>
-                      <td class="pa-1" style="vertical-align: bottom">
+                      <td class="pa-1 pr-3" style="vertical-align: bottom; width: 60%">
                         <div v-if="data_device.storage">
                           <v-progress-linear
                             :model-value="data_device.storage.usagePercent"
@@ -250,84 +249,65 @@
                           </div>
                         </div>
                       </td>
-                      <td class="pa-1 text-right pr-2">
-                        <v-chip size="x-small" variant="tonal" label>{{ data_device.filesystem }}</v-chip>
+                    </tr>
+                    <tr v-if="pool.parity_devices && pool.parity_devices.length > 0" style="background-color: transparent">
+                      <td colspan="3" class="px-3 py-0 text-caption text-medium-emphasis" style="font-size: 0.65rem !important; letter-spacing: 0.06em; text-transform: uppercase; height: 22px">
+                        {{ $t('parities') }}
+                        <v-tooltip v-if="pool.status?.parity_operation" location="top">
+                          <template #activator="{ props }">
+                            <v-chip v-bind="props" color="green" size="x-small" class="ml-1" label variant="tonal">
+                              {{ $t('operation running') }}
+                              <span v-if="pool.status?.parity_progress?.percent != null" class="ml-1">({{ Math.round(pool.status.parity_progress.percent) }}%)</span>
+                            </v-chip>
+                          </template>
+                          {{ $t('status') }}: {{ pool.status.parity_progress.status }}
+                          <br />
+                          {{ $t('speed') }}: {{ pool.status.parity_progress.speed }}
+                          <br />
+                          {{ $t('height') }}: {{ pool.status.parity_progress.height }}
+                          <br />
+                          {{ $t('stripes') }}: {{ pool.status.parity_progress.stripes }}
+                          <br />
+                          {{ $t('eta') }}: {{ pool.status.parity_progress.eta }}
+                        </v-tooltip>
+                      </td>
+                    </tr>
+                    <tr v-for="parity_device in pool.parity_devices" :key="parity_device.id">
+                      <td class="pa-1 text-center">
+                        <v-icon
+                          size="16"
+                          class="cursor-pointer"
+                          :style="{
+                            color: parity_device.powerStatus === 'active' ? 'green' : parity_device.powerStatus === 'standby' ? '#1976d2' : 'red',
+                          }"
+                          @dblclick="parity_device.powerStatus === 'active' ? sleepDisk(parity_device) : wakeDisk(parity_device)"
+                        >
+                          {{ getDiskIcon(parity_device.diskType.type) }}
+                        </v-icon>
+                      </td>
+                      <td class="pa-1 text-body-2 text-truncate" style="max-width: 160px">
+                        <div>{{ parity_device.device }} <v-chip class="ml-1" size="x-small" variant="tonal" label>{{ parity_device.filesystem }}</v-chip></div>
+                        <div class="text-caption text-medium-emphasis text-truncate">{{ parity_device.description }}</div>
+                      </td>
+                      <td class="pa-1 pr-3" style="vertical-align: bottom; width: 60%">
+                        <div v-if="parity_device.storage">
+                          <v-progress-linear
+                            :model-value="parity_device.storage.usagePercent"
+                            height="6"
+                            :color="getUsageColor(parity_device.storage.usagePercent, pool)"
+                            rounded
+                            class="flex-grow-1"
+                            style="min-width: 40px"
+                          />
+                          <div class="d-flex justify-space-between align-center" style="white-space: nowrap; font-size: 0.8rem !important">
+                            <span class="text-caption text-medium-emphasis" style="white-space: nowrap; font-size: 0.8rem !important">{{ Math.round(parity_device.storage.usagePercent) }}%</span>
+                            <span v-if="parity_device.storage.usagePercent != null">{{ parity_device.storage.usedSpace_human }} / {{ parity_device.storage.totalSpace_human }}</span>
+                          </div>
+                        </div>
                       </td>
                     </tr>
                   </tbody>
                 </v-table>
-
-                <template v-if="pool.parity_devices && pool.parity_devices.length > 0">
-                  <v-divider />
-                  <v-table density="compact" class="pool-devices-table" style="background-color: transparent">
-                    <thead>
-                      <tr style="background-color: rgba(0, 0, 0, 0.04)">
-                        <th class="text-caption" style="width: 42px"></th>
-                        <th class="text-caption">
-                          {{ $t('parities') }}
-                          <v-tooltip v-if="pool.status?.parity_operation" location="top">
-                            <template #activator="{ props }">
-                              <v-chip v-bind="props" color="green" size="x-small" class="ml-1" label variant="tonal">
-                                {{ $t('operation running') }}
-                                <span v-if="pool.status?.parity_progress?.percent != null" class="ml-1">({{ Math.round(pool.status.parity_progress.percent) }}%)</span>
-                              </v-chip>
-                            </template>
-                            {{ $t('status') }}: {{ pool.status.parity_progress.status }}
-                            <br />
-                            {{ $t('speed') }}: {{ pool.status.parity_progress.speed }}
-                            <br />
-                            {{ $t('height') }}: {{ pool.status.parity_progress.height }}
-                            <br />
-                            {{ $t('stripes') }}: {{ pool.status.parity_progress.stripes }}
-                            <br />
-                            {{ $t('eta') }}: {{ pool.status.parity_progress.eta }}
-                          </v-tooltip>
-                        </th>
-                        <th class="text-caption" style="width: 60%">{{ $t('usage') }}</th>
-                        <th class="text-caption text-right pr-2" style="width: 60px">{{ $t('fs') }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="parity_device in pool.parity_devices" :key="parity_device.id">
-                        <td class="pa-1 text-center">
-                          <v-icon
-                            size="16"
-                            class="cursor-pointer"
-                            :style="{
-                              color: parity_device.powerStatus === 'active' ? 'green' : parity_device.powerStatus === 'standby' ? '#1976d2' : 'red',
-                            }"
-                            @dblclick="parity_device.powerStatus === 'active' ? sleepDisk(parity_device) : wakeDisk(parity_device)"
-                          >
-                            {{ getDiskIcon(parity_device.diskType.type) }}
-                          </v-icon>
-                        </td>
-                        <td class="pa-1 text-body-2 text-truncate" style="max-width: 120px">
-                          <div>{{ parity_device.device }}</div>
-                          <div class="text-caption text-medium-emphasis text-truncate">{{ parity_device.mountPoint }}</div>
-                        </td>
-                        <td class="pa-1" style="vertical-align: bottom">
-                          <div v-if="parity_device.storage">
-                            <v-progress-linear
-                              :model-value="parity_device.storage.usagePercent"
-                              height="6"
-                              :color="getUsageColor(parity_device.storage.usagePercent, pool)"
-                              rounded
-                              class="flex-grow-1"
-                              style="min-width: 40px"
-                            />
-                            <div class="d-flex justify-space-between align-center" style="white-space: nowrap; font-size: 0.8rem !important">
-                              <span class="text-caption text-medium-emphasis" style="white-space: nowrap; font-size: 0.8rem !important">{{ Math.round(parity_device.storage.usagePercent) }}%</span>
-                              <span v-if="parity_device.storage.usagePercent != null">{{ parity_device.storage.usedSpace_human }} / {{ parity_device.storage.totalSpace_human }}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td class="pa-1 text-right pr-2">
-                          <v-chip size="x-small" variant="tonal" label>{{ parity_device.filesystem }}</v-chip>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </v-table>
-                </template>
               </div>
             </v-card>
           </template>
