@@ -35,7 +35,7 @@ import mosIconWhite from '/mos_icon_white.svg?url';
 const route = useRoute();
 const router = useRouter();
 const theme = useVuetifyTheme();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { isLoggedIn } = useAuth();
 const { hostname } = useServerInfo();
 const { applyStoredAppearance, applySystemDefaults } = useAppearance();
@@ -56,6 +56,17 @@ const startLoadingMessages = () => {
 };
 
 provide('overlay', overlay);
+
+// keep <html lang> in sync with the active locale (a11y / screen readers / font shaping)
+watch(
+  locale,
+  (value) => {
+    if (typeof document !== 'undefined' && value) {
+      document.documentElement.lang = value;
+    }
+  },
+  { immediate: true }
+);
 
 onMounted(() => {
   startLoadingMessages();
