@@ -38,6 +38,7 @@ import fr from './locales/fr.json';
 import es from './locales/es.json';
 import zh from './locales/zh.json';
 import zhTW from './locales/zh-TW.json';
+import vi from './locales/vi.json';
 import router from './router';
 import 'vue-sonner/style.css';
 import CronVuetifyPlugin from '@vue-js-cron/vuetify';
@@ -121,6 +122,7 @@ const i18n = createI18n({
     'es': es,
     'zh': zh,
     'zh-TW': zhTW,
+    'vi': vi,
   },
 });
 
