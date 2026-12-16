@@ -1908,5 +1908,7 @@
   "cancelling": "Cancelling",
   "no auth token found": "No auth token found",
   "connection error": "Connection error",
-  "items selected": "items selected"
+  "items selected": "items selected",
+  "frozen": "Frozen",
+  "no vms found": "No VMs found"
 }

@@ -3,151 +3,145 @@
     <pull-to-refresh :on-refresh="getVMs" class="w-100">
       <v-container style="width: 100%; max-width: 1920px" class="pa-0">
         <v-container fluid class="pt-2 pr-0 pl-0 pb-2">
-          <div class="d-flex align-center ga-3 mb-4">
+          <div class="d-flex align-center flex-wrap ga-3 mb-4">
             <div style="width: 4px; height: 32px; border-radius: 2px; background: rgb(var(--v-theme-primary))"></div>
-          <h2 class="font-weight-medium ma-0" style="font-weight: 600; line-height: 1.1">{{ t('vm') }}</h2>
-          <v-spacer />
-          <v-text-field v-model="searchTerm" :placeholder="t('search')" density="compact" hide-details clearable class="search-field" prepend-inner-icon="mdi-magnify" />
-        </div>
-      </v-container>
-      <v-container fluid class="pa-0">
-        <v-skeleton-loader v-if="vmsloading" :loading="true" type="card" :width="'100%'" :height="'60px'" class="mb-2" />
-        <v-card v-else fluid style="margin-bottom: 80px" class="pa-0">
-          <v-card-text class="pa-0">
-            <v-table class="bg-transparent">
-              <thead>
-                <tr style="background-color: rgba(0, 0, 0, 0.04)">
-                  <th style="width: 42px; padding: 4px 8px; vertical-align: middle"></th>
-                  <th style="min-width: 150px; padding: 4px 8px; vertical-align: middle">{{ $t('name') }}</th>
-                  <th style="min-width: 200px; padding: 4px 8px; vertical-align: middle">{{ $t('description') }}</th>
-                  <th style="min-width: 40px; padding: 4px 8px; vertical-align: middle">{{ $t('cpu load') }}</th>
-                  <th style="padding: 4px 8px; vertical-align: middle">{{ $t('disks') }}</th>
-                  <th style="min-width: 200px; padding: 4px 8px; vertical-align: middle">{{ $t('storage') }}</th>
-                  <th style="padding: 4px 8px; vertical-align: middle">{{ $t('port') }}</th>
-                  <th style="width: 90px; padding: 4px 8px; vertical-align: middle">{{ $t('autostart') }}</th>
-                  <th style="width: 42px; padding: 4px 8px; vertical-align: middle">{{ $t('info') }}</th>
-                  <th style="width: 42px; padding: 4px 8px; vertical-align: middle"></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="vm in filteredVms" :key="vm.name">
-                  <td style="padding: 4px 8px; vertical-align: middle">
-                    <v-menu>
+            <h2 class="font-weight-medium ma-0" style="font-weight: 600; line-height: 1.1">{{ t('vm') }}</h2>
+            <v-spacer />
+            <v-text-field v-model="searchTerm" :placeholder="t('search')" density="compact" hide-details clearable class="search-field" prepend-inner-icon="mdi-magnify" />
+          </div>
+        </v-container>
+        <v-container fluid class="pa-0">
+          <v-skeleton-loader v-if="vmsloading" :loading="true" type="card" :width="'100%'" :height="'60px'" class="mb-2" />
+          <v-card v-else fluid class="pa-0" :style="mdAndDown ? outerCardMobileStyle : { marginBottom: '80px' }">
+            <v-card-text class="pa-0">
+              <div v-if="!filteredVms.length" class="d-flex flex-column align-center justify-center text-medium-emphasis pa-10">
+                <v-icon size="48" class="mb-2">mdi-monitor-off</v-icon>
+                <span>{{ t('no vms found') }}</span>
+              </div>
+
+              <div v-else-if="mdAndDown" class="d-flex flex-column ga-2">
+                <v-card v-for="vm in filteredVms" :key="vm.name" class="vm-card pa-3">
+                  <div class="d-flex align-center ga-3">
+                    <vm-actions :vm="vm" v-on="actionHandlers">
                       <template #activator="{ props }">
-                        <v-img class="drag-handle" v-bind="props" :src="getVmIconSrc(vm)" alt="vm image" width="24" height="24" style="cursor: pointer">
+                        <v-img v-bind="props" class="flex-grow-0" :src="getVmIconSrc(vm)" alt="vm image" width="28" height="28" style="cursor: pointer">
                           <template #error>
-                            <v-sheet class="d-flex align-center justify-center" height="100%" width="100%">
-                              <v-icon color="grey-darken-1">mdi-image-off</v-icon>
-                            </v-sheet>
+                            <v-icon color="grey-darken-1">mdi-image-off</v-icon>
                           </template>
                         </v-img>
                       </template>
-                      <v-list>
-                        <v-list-item v-if="vm.state !== 'running'" @click="startVM(vm.name)">
-                          <template #prepend>
-                            <v-icon>mdi-play-circle</v-icon>
-                          </template>
-                          <v-list-item-title>{{ $t('start') }}</v-list-item-title>
-                        </v-list-item>
-                        <v-list-item v-if="vm.state !== 'running'" @click="startVM(vm.name).then(() => openVnc(vm.name))">
-                          <template #prepend>
-                            <v-icon>mdi-play-circle</v-icon>
-                          </template>
-                          <v-list-item-title>{{ $t('start & vnc') }}</v-list-item-title>
-                        </v-list-item>
-                        <v-list-item v-if="vm.state === 'running' && vm.vncPort" @click="openVnc(vm.name)">
-                          <template #prepend>
-                            <v-icon>mdi-monitor</v-icon>
-                          </template>
-                          <v-list-item-title>{{ $t('vnc console') }}</v-list-item-title>
-                        </v-list-item>
-                        <v-divider v-if="vm.state === 'running' && vm.vncPort" />
-                        <v-list-item v-if="vm.state === 'running'" @click="stopVM(vm.name)">
-                          <template #prepend>
-                            <v-icon>mdi-stop-circle</v-icon>
-                          </template>
-                          <v-list-item-title>{{ $t('stop') }}</v-list-item-title>
-                        </v-list-item>
-                        <v-list-item v-if="vm.state === 'running'" @click="killVM(vm.name)">
-                          <template #prepend>
-                            <v-icon>mdi-close-octagon</v-icon>
-                          </template>
-                          <v-list-item-title>{{ $t('kill') }}</v-list-item-title>
-                        </v-list-item>
-                        <v-list-item v-if="vm.state === 'running'" @click="restartVM(vm.name)">
-                          <template #prepend>
-                            <v-icon>mdi-restart</v-icon>
-                          </template>
-                          <v-list-item-title>{{ $t('restart') }}</v-list-item-title>
-                        </v-list-item>
-                        <v-list-item v-if="vm.state === 'running'" @click="resetVM(vm.name)">
-                          <template #prepend>
-                            <v-icon>mdi-cached</v-icon>
-                          </template>
-                          <v-list-item-title>{{ $t('reset') }}</v-list-item-title>
-                        </v-list-item>
-                        <v-divider v-if="vm.state !== 'running'" />
-                        <v-list-item v-if="vm.state !== 'running'" @click="openEditVmDialog(vm.name)">
-                          <template #prepend>
-                            <v-icon>mdi-pencil</v-icon>
-                          </template>
-                          <v-list-item-title>{{ $t('edit vm') }}</v-list-item-title>
-                        </v-list-item>
-                        <v-list-item v-if="vm.state !== 'running'" @click="openEditXmlDialog(vm.name)">
-                          <template #prepend>
-                            <v-icon>mdi-text-box-edit</v-icon>
-                          </template>
-                          <v-list-item-title>{{ $t('edit xml') }}</v-list-item-title>
-                        </v-list-item>
-                        <v-list-item v-if="vm.state !== 'running'" @click="openDeleteVmDialog(vm.name)">
-                          <template #prepend>
-                            <v-icon>mdi-delete-forever</v-icon>
-                          </template>
-                          <v-list-item-title>{{ $t('delete') }}</v-list-item-title>
-                        </v-list-item>
-                      </v-list>
-                    </v-menu>
-                  </td>
-                  <td style="padding: 4px 8px; vertical-align: middle">
-                    <div style="font-size: 0.9rem">{{ vm.name }}</div>
-                    <div class="text-caption" :style="{ color: vm.state === 'running' ? 'green' : 'red' }">{{ vm.state ?? '' }}</div>
-                  </td>
-                  <td style="padding: 4px 8px; vertical-align: middle">
-                    <div style="font-size: 0.9rem">{{ vm.description ?? '-' }}</div>
-                  </td>
-                  <td style="padding: 4px 8px; vertical-align: middle">
-                    <span v-if="vm.state === 'running'">{{ vm.cpu?.usage ?? '-' }}{{ vm.cpu?.unit }}</span>
-                    <span v-else>-</span>
-                  </td>
-                  <td style="padding: 4px 8px; vertical-align: middle">
-                    <div v-if="vm.disks && vm.disks.length > 0">
-                      <div v-for="(disk, index) in vm.disks" :key="index" class="text-caption">{{ disk.source }}</div>
+                    </vm-actions>
+                    <div class="flex-grow-1" style="min-width: 0">
+                      <div class="d-flex align-center ga-2">
+                        <span class="status-dot" :class="`status-${vm.state}`" :title="vm.state"></span>
+                        <span class="font-weight-medium text-truncate">{{ vm.name }}</span>
+                      </div>
+                      <div v-if="vm.description" class="text-caption text-medium-emphasis text-truncate">{{ vm.description }}</div>
                     </div>
-                    <span v-else>-</span>
-                  </td>
-                  <td style="padding: 4px 8px; vertical-align: middle">
-                    <div class="d-flex align-center ga-1" style="overflow: hidden">
-                      <span v-if="vm.storage_size_human" class="text-caption" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ vm.storage_size_human }}</span>
-                      <v-btn variant="text" icon size="x-small" :loading="vm.calculating_storage" @click.stop="calculateVMSize(vm)" :title="$t('calculate directory size')" color="primary">
-                        <v-icon size="16">mdi-calculator</v-icon>
-                      </v-btn>
+                    <v-icon color="grey-darken-1" style="cursor: pointer" @click="openInfoDialog(vm.name)">mdi-information-outline</v-icon>
+                  </div>
+
+                  <div class="d-flex ga-6 mt-2">
+                    <div style="flex: 1 1 0; min-width: 0">
+                      <div class="text-body-2"><span class="text-medium-emphasis">{{ $t('cpu') }}</span> {{ cpuText(vm) }}</div>
+                      <v-progress-linear :model-value="cpuPercent(vm)" :color="usageColor(cpuPercent(vm))" height="3" rounded bg-opacity="0.15" />
                     </div>
-                  </td>
-                  <td style="padding: 4px 8px; vertical-align: middle">{{ vm.state === 'running' ? vm.vncPort || '-' : '-' }}</td>
-                  <td style="padding: 4px 8px; vertical-align: middle">
-                    <v-switch v-model="vm.autostart" color="green" hide-details density="compact" @change="switchAutostart(vm)" />
-                  </td>
-                  <td>
-                    <v-icon @click="openInfoDialog(vm.name)" color="grey-darken-1" style="cursor: pointer">mdi-information-outline</v-icon>
-                  </td>
-                  <td></td>
-                </tr>
-              </tbody>
-            </v-table>
-          </v-card-text>
-        </v-card>
+                    <div style="flex: 1 1 0; min-width: 0">
+                      <div class="text-body-2"><span class="text-medium-emphasis">{{ $t('memory') }}</span> {{ memoryText(vm) }}</div>
+                      <v-progress-linear :model-value="memoryPercent(vm)" :color="usageColor(memoryPercent(vm))" height="3" rounded bg-opacity="0.15" />
+                    </div>
+                  </div>
+
+                  <div class="d-flex align-center flex-wrap ga-2 mt-2">
+                    <span v-if="vm.state === 'running' && vm.vncPort" class="text-caption">{{ $t('port') }} {{ vm.vncPort }}</span>
+                    <v-spacer />
+                    <span v-if="vm.storage_size_human" class="text-caption">{{ vm.storage_size_human }}</span>
+                    <v-btn variant="text" icon size="x-small" :loading="vm.calculating_storage" :title="$t('calculate directory size')" color="primary" @click.stop="calculateVMSize(vm)">
+                      <v-icon size="16">mdi-calculator</v-icon>
+                    </v-btn>
+                    <v-switch v-model="vm.autostart" color="green" hide-details density="compact" class="flex-grow-0" :title="$t('autostart')" @change="switchAutostart(vm)" />
+                  </div>
+                </v-card>
+              </div>
+
+              <v-table v-else class="bg-transparent vm-table">
+                <thead>
+                  <tr style="background-color: rgba(0, 0, 0, 0.04)">
+                    <th style="width: 42px"></th>
+                    <th style="min-width: 200px">{{ $t('name') }}</th>
+                    <th style="min-width: 120px">{{ $t('storage') }}</th>
+                    <th style="min-width: 130px">{{ $t('cpu load') }}</th>
+                    <th style="min-width: 130px">{{ $t('memory') }}</th>
+                    <th>{{ $t('disks') }}</th>
+                    <th>{{ $t('port') }}</th>
+                    <th style="width: 90px">{{ $t('autostart') }}</th>
+                    <th style="width: 42px">{{ $t('info') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="vm in filteredVms" :key="vm.name">
+                    <td>
+                      <vm-actions :vm="vm" v-on="actionHandlers">
+                        <template #activator="{ props }">
+                          <v-img v-bind="props" :src="getVmIconSrc(vm)" alt="vm image" width="24" height="24" style="cursor: pointer">
+                            <template #error>
+                              <v-icon color="grey-darken-1">mdi-image-off</v-icon>
+                            </template>
+                          </v-img>
+                        </template>
+                      </vm-actions>
+                    </td>
+
+                    <td>
+                      <div class="d-flex align-center ga-2">
+                        <span class="status-dot" :class="`status-${vm.state}`" :title="vm.state"></span>
+                        <span class="font-weight-medium">{{ vm.name }}</span>
+                      </div>
+                      <div v-if="vm.description" class="text-caption text-medium-emphasis">{{ vm.description }}</div>
+                    </td>
+
+                    <td>
+                      <div class="d-flex align-center ga-1" style="overflow: hidden">
+                        <span v-if="vm.storage_size_human" class="text-body-2" style="white-space: nowrap">{{ vm.storage_size_human }}</span>
+                        <v-btn variant="text" icon size="x-small" :loading="vm.calculating_storage" :title="$t('calculate directory size')" color="primary" @click.stop="calculateVMSize(vm)">
+                          <v-icon size="16">mdi-calculator</v-icon>
+                        </v-btn>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="text-body-2">{{ cpuText(vm) }}</div>
+                      <v-progress-linear :model-value="cpuPercent(vm)" :color="usageColor(cpuPercent(vm))" height="4" rounded bg-opacity="0.15" />
+                    </td>
+
+                    <td>
+                      <div class="text-body-2">{{ memoryText(vm) }}</div>
+                      <v-progress-linear :model-value="memoryPercent(vm)" :color="usageColor(memoryPercent(vm))" height="4" rounded bg-opacity="0.15" />
+                    </td>
+
+                    <td>
+                      <div v-if="vm.disks && vm.disks.length > 0">
+                        <div v-for="(disk, index) in vm.disks" :key="index" class="text-caption">{{ disk.source }}</div>
+                      </div>
+                      <span v-else>-</span>
+                    </td>
+
+                    <td>{{ vm.state === 'running' ? vm.vncPort || '-' : '-' }}</td>
+
+                    <td>
+                      <v-switch v-model="vm.autostart" color="green" hide-details density="compact" @change="switchAutostart(vm)" />
+                    </td>
+
+                    <td>
+                      <v-icon color="grey-darken-1" style="cursor: pointer" @click="openInfoDialog(vm.name)">mdi-information-outline</v-icon>
+                    </td>
+                  </tr>
+                </tbody>
+              </v-table>
+            </v-card-text>
+          </v-card>
+        </v-container>
       </v-container>
-    </v-container>
     </pull-to-refresh>
   </v-container>
 
@@ -1149,6 +1143,8 @@ import { io } from 'socket.io-client';
 import fsNavigatorDialog from '@/components/fsNavigatorDialog.vue';
 import xmlEditor from '@/components/xmlEditor.vue';
 import PullToRefresh from '@/components/pullToRefresh.vue';
+import VmActions from '@/components/actions/vmActions.vue';
+import { useDisplay } from 'vuetify';
 import { useRouter } from 'vue-router';
 
 const emit = defineEmits(['refresh-drawer', 'refresh-notifications-badge']);
@@ -1157,6 +1153,7 @@ const vmUsage = ref([]);
 const { overlay } = useOverlay();
 const { call } = useApi();
 const { t } = useI18n();
+const { mdAndDown } = useDisplay();
 const vmsloading = ref(true);
 const searchTerm = ref('');
 const filteredVms = computed(() => {
@@ -1164,6 +1161,44 @@ const filteredVms = computed(() => {
   if (!term) return vms.value;
   return vms.value.filter((vm) => vm.name && vm.name.toLowerCase().includes(term));
 });
+const outerCardMobileStyle = { marginBottom: '80px', background: 'transparent', border: 'none', boxShadow: 'none' };
+
+const clampPercent = (value) => {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.min(100, num));
+};
+
+const cpuPercent = (vm) => {
+  if (vm.state !== 'running' || !vm.cpu || !vm.cpu.usage) return 0;
+  return clampPercent(vm.cpu.usage);
+};
+
+const cpuText = (vm) => {
+  if (vm.state !== 'running') return '-';
+  return `${vm.cpu?.usage ?? '-'}${vm.cpu?.unit ?? ''}`;
+};
+
+const memoryPercent = (vm) => {
+  if (vm.state !== 'running' || !vm.memory) return 0;
+  const m = vm.memory;
+  if (typeof m.percent === 'number') return clampPercent(m.percent);
+  const limit = m.limit || m.total;
+  if (typeof m.usage === 'number' && typeof limit === 'number' && limit > 0) return clampPercent((m.usage / limit) * 100);
+  return 0;
+};
+
+const memoryText = (vm) => {
+  if (vm.state !== 'running') return '-';
+  return vm.memory && vm.memory.formatted ? vm.memory.formatted : '-';
+};
+
+const usageColor = (percent) => {
+  if (percent >= 90) return 'error';
+  if (percent >= 70) return 'warning';
+  return 'primary';
+};
+
 const isConnected = ref(false);
 const error = ref(null);
 const router = useRouter();
@@ -1327,6 +1362,19 @@ watch(
   },
   { deep: true },
 );
+
+const actionHandlers = {
+  start: (vm) => startVM(vm.name),
+  'start-vnc': (vm) => startVM(vm.name).then(() => openVnc(vm.name)),
+  vnc: (vm) => openVnc(vm.name),
+  stop: (vm) => stopVM(vm.name),
+  kill: (vm) => killVM(vm.name),
+  restart: (vm) => restartVM(vm.name),
+  reset: (vm) => resetVM(vm.name),
+  edit: (vm) => openEditVmDialog(vm.name),
+  xml: (vm) => openEditXmlDialog(vm.name),
+  delete: (vm) => openDeleteVmDialog(vm.name),
+};
 
 const getVmIconSrc = (vms) => {
   if (vms.customIcon) {
@@ -2216,6 +2264,33 @@ const downloadVirtioIso = async () => {
 </script>
 
 <style scoped>
+.vm-table {
+  --v-table-header-height: 36px;
+}
+.vm-table td,
+.vm-table th {
+  padding: 6px 8px !important;
+  vertical-align: middle;
+}
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: rgb(var(--v-theme-error));
+}
+.status-running {
+  background: rgb(var(--v-theme-success));
+}
+.status-stopped,
+.status-shutoff {
+  background: rgba(var(--v-theme-on-surface), 0.4);
+}
+.status-paused,
+.status-pmsuspended {
+  background: rgb(var(--v-theme-info));
+}
+
 .cores-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

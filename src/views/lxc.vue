@@ -3,167 +3,159 @@
     <pull-to-refresh :on-refresh="getLXCs" class="w-100">
       <v-container style="width: 100%; max-width: 1920px" class="pa-0">
         <v-container fluid class="pt-2 pr-0 pl-0 pb-2">
-          <div class="d-flex align-center ga-3 mb-4">
+          <div class="d-flex align-center flex-wrap ga-3 mb-4">
             <div style="width: 4px; height: 32px; border-radius: 2px; background: rgb(var(--v-theme-primary))"></div>
-          <h2 class="font-weight-medium ma-0" style="font-weight: 600; line-height: 1.1">{{ t('lxc containers') }}</h2>
-          <v-spacer />
-          <v-text-field v-model="searchTerm" :placeholder="t('search')" density="compact" hide-details clearable class="search-field" prepend-inner-icon="mdi-magnify" />
-        </div>
-      </v-container>
-      <v-container fluid class="pa-0">
-        <v-skeleton-loader v-if="lxcsLoading" type="card" :width="'100%'" :height="'60px'" class="mb-2" />
-        <v-card v-else fluid style="margin-bottom: 80px" class="pa-0">
-          <v-card-text class="pa-0">
-            <v-table class="bg-transparent">
-              <thead>
-                <tr style="cursor: pointer; background-color: rgba(0, 0, 0, 0.04)">
-                  <th style="width: 42px; padding: 4px 8px; vertical-align: middle"></th>
-                  <th style="min-width: 160px; padding: 4px 8px; vertical-align: middle">{{ $t('name') }}</th>
-                  <th style="min-width: 120px; padding: 4px 8px; vertical-align: middle">{{ $t('distribution') }}</th>
-                  <th style="min-width: 160px; padding: 4px 8px; vertical-align: middle">{{ $t('backups') }} / {{ $t('snapshots') }}</th>
-                  <th style="min-width: 100px; padding: 4px 8px; vertical-align: middle">{{ $t('cpu') }}</th>
-                  <th style="min-width: 90px; padding: 4px 8px; vertical-align: middle">{{ $t('memory') }}</th>
-                  <th style="min-width: 200px; padding: 4px 8px; vertical-align: middle">{{ $t('storage') }}</th>
-                  <th style="min-width: 90px; padding: 4px 8px; vertical-align: middle">{{ $t('ip') }}</th>
-                  <th style="width: 90px; padding: 4px 8px; vertical-align: middle">{{ $t('autostart') }}</th>
-                  <th style="width: 42px; padding: 4px 8px; vertical-align: middle"></th>
-                </tr>
-              </thead>
+            <h2 class="font-weight-medium ma-0" style="font-weight: 600; line-height: 1.1">{{ t('lxc containers') }}</h2>
+            <v-spacer />
+            <v-text-field v-model="searchTerm" :placeholder="t('search')" density="compact" hide-details clearable class="search-field" prepend-inner-icon="mdi-magnify" />
+          </div>
+        </v-container>
+        <v-container fluid class="pa-0">
+          <v-skeleton-loader v-if="lxcsLoading" type="card" :width="'100%'" :height="'60px'" class="mb-2" />
+          <v-card v-else fluid class="pa-0" :style="mdAndDown ? outerCardMobileStyle : { marginBottom: '80px' }">
+            <v-card-text class="pa-0">
+              <div v-if="!filteredLxcs.length" class="d-flex flex-column align-center justify-center text-medium-emphasis pa-10">
+                <v-icon size="48" class="mb-2">mdi-package-variant-closed</v-icon>
+                <span>{{ t('no containers found') }}</span>
+              </div>
 
-              <draggable v-model="lxcs" tag="tbody" item-key="Id" @end="onDragEnd" handle=".drag-handle">
+              <draggable v-if="mdAndDown" v-model="lxcs" tag="div" item-key="Id" handle=".drag-handle" class="d-flex flex-column ga-2" @end="onDragEnd">
                 <template #item="{ element: lxc }">
-                  <tr v-if="filteredLxcs.includes(lxc)" :id="lxc.Id">
-                    <td style="padding: 4px 8px; vertical-align: middle">
-                      <v-menu>
+                  <v-card v-if="filteredLxcs.includes(lxc)" :id="lxc.Id" class="lxc-card pa-3">
+                    <div class="d-flex align-center ga-3">
+                      <lxc-actions :lxc="lxc" v-on="actionHandlers">
                         <template #activator="{ props }">
-                          <v-img v-if="!lxc.invalid_config" class="drag-handle" v-bind="props" :src="getLxcIconSrc(lxc)" alt="lxc image" width="24" height="24" style="cursor: pointer">
+                          <v-icon v-if="lxc.invalid_config" v-bind="props" color="error" class="drag-handle" style="cursor: pointer">mdi-file-alert</v-icon>
+                          <v-img v-else v-bind="props" class="drag-handle flex-grow-0" :src="getLxcIconSrc(lxc)" alt="lxc image" width="28" height="28" style="cursor: pointer">
                             <template #error>
-                              <v-sheet class="d-flex align-center justify-center" height="100%" width="100%">
-                                <v-icon color="grey-darken-1">mdi-image-off</v-icon>
-                              </v-sheet>
+                              <v-icon color="grey-darken-1">mdi-image-off</v-icon>
                             </template>
                           </v-img>
-                          <v-sheet v-else class="d-flex align-center justify-center" height="100%" width="100%">
-                            <v-icon color="red" v-bind="props" class="drag-handle" alt="lxc image" width="24" height="24" style="cursor: pointer">mdi-file-alert</v-icon>
-                          </v-sheet>
                         </template>
-
-                        <v-list>
-                          <v-list-item v-if="checkWebui(lxc)" @click="showWebui(lxc)" :disabled="lxc.invalid_config">
-                            <template #prepend><v-icon>mdi-web</v-icon></template>
-                            <v-list-item-title>{{ $t('web ui') }}</v-list-item-title>
-                          </v-list-item>
-                          <v-list-item v-if="lxc.state === 'running'" @click="openTerminal(lxc.name)" :disabled="lxc.invalid_config">
-                            <template #prepend><v-icon>mdi-console</v-icon></template>
-                            <v-list-item-title>{{ $t('terminal') }}</v-list-item-title>
-                          </v-list-item>
-                          <v-divider />
-                          <v-list-item v-if="lxc.state !== 'running'" @click="startLXC(lxc.name)" :disabled="lxc.invalid_config">
-                            <template #prepend><v-icon>mdi-play-circle</v-icon></template>
-                            <v-list-item-title>{{ $t('start') }}</v-list-item-title>
-                          </v-list-item>
-                          <v-list-item v-if="lxc.state === 'running'" @click="stopLXC(lxc.name)" :disabled="lxc.invalid_config">
-                            <template #prepend><v-icon>mdi-stop-circle</v-icon></template>
-                            <v-list-item-title>{{ $t('stop') }}</v-list-item-title>
-                          </v-list-item>
-                          <v-list-item v-if="lxc.state === 'running'" @click="killLXC(lxc.name)" :disabled="lxc.invalid_config">
-                            <template #prepend><v-icon>mdi-close-octagon</v-icon></template>
-                            <v-list-item-title>{{ $t('kill') }}</v-list-item-title>
-                          </v-list-item>
-                          <v-list-item v-if="lxc.state === 'running'" @click="restartLXC(lxc.name)" :disabled="lxc.invalid_config">
-                            <template #prepend><v-icon>mdi-restart</v-icon></template>
-                            <v-list-item-title>{{ $t('restart') }}</v-list-item-title>
-                          </v-list-item>
-                          <v-list-item v-if="lxc.state === 'running'" @click="freezeLXC(lxc.name)" :disabled="lxc.invalid_config">
-                            <template #prepend><v-icon>mdi-snowflake</v-icon></template>
-                            <v-list-item-title>{{ $t('freeze') }}</v-list-item-title>
-                          </v-list-item>
-                          <v-list-item v-if="lxc.state === 'frozen'" @click="unfreezeLXC(lxc.name)" :disabled="lxc.invalid_config">
-                            <template #prepend><v-icon>mdi-snowflake-off</v-icon></template>
-                            <v-list-item-title>{{ $t('unfreeze') }}</v-list-item-title>
-                          </v-list-item>
-                          <v-list-item @click="openDeleteDialog(lxc)" :disabled="lxc.invalid_config">
-                            <template #prepend><v-icon>mdi-delete</v-icon></template>
-                            <v-list-item-title>{{ $t('delete') }}</v-list-item-title>
-                          </v-list-item>
-                          <v-list-item v-if="lxc.state === 'stopped'" @click="openMountsDialog(lxc)" :disabled="lxc.invalid_config">
-                            <template #prepend><v-icon>mdi-database</v-icon></template>
-                            <v-list-item-title>{{ $t('mounts') }}</v-list-item-title>
-                          </v-list-item>
-                          <v-list-item v-if="lxc.config && lxc.config != ''" @click="openFileEditor(lxc.config)">
-                            <template #prepend><v-icon>mdi-text-box-edit</v-icon></template>
-                            <v-list-item-title>{{ $t('edit config') }}</v-list-item-title>
-                          </v-list-item>
-                        </v-list>
-                      </v-menu>
-                    </td>
-
-                    <td style="padding: 4px 8px; vertical-align: middle">
-                      <div class="text-caption-2">
-                        {{ lxc.name }}
-                        <v-chip v-if="lxc.unprivileged" :style="{ fontSize: '10px' }" size="little" class="mr-2">{{ $t('unprivileged') }}</v-chip>
-                        <v-chip v-if="lxc.active_operation" :style="{ fontSize: '10px' }" size="little" class="mr-2">{{ lxc.active_operation }} {{ $t('running') }}</v-chip>
+                      </lxc-actions>
+                      <div class="flex-grow-1" style="min-width: 0">
+                        <div class="d-flex align-center ga-2">
+                          <span class="status-dot" :class="`status-${lxc.state}`" :title="stateLabel(lxc.state)"></span>
+                          <span class="font-weight-medium text-truncate">{{ lxc.name }}</span>
+                        </div>
+                        <div class="text-caption text-medium-emphasis text-truncate">{{ lxc.distribution || '-' }} · {{ lxc.architecture }}</div>
                       </div>
-                      <div class="text-caption" :style="{ color: lxc.state === 'running' ? 'green' : 'red' }">{{ lxc.state }}</div>
-                    </td>
+                    </div>
 
-                    <td style="padding: 4px 8px; vertical-align: middle">
-                      {{ lxc.distribution || '-' }}
-                      <v-chip :style="{ fontSize: '10px', color: lxc.architecture === 'amd64' ? 'green' : 'blue' }" size="small">{{ lxc.architecture }}</v-chip>
-                    </td>
+                    <div v-if="lxc.unprivileged || lxc.active_operation" class="d-flex flex-wrap ga-1 mt-2">
+                      <v-chip v-if="lxc.unprivileged" size="x-small" variant="tonal">{{ $t('unprivileged') }}</v-chip>
+                      <v-chip v-if="lxc.active_operation" size="x-small" variant="tonal" color="warning">{{ lxc.active_operation }} {{ $t('running') }}</v-chip>
+                    </div>
 
-                    <td style="padding: 4px 8px; vertical-align: middle">
-                      <v-btn :disabled="!lxc.name" color="primary" size="x-small" @click.stop="$router.push(`/lxc/backups/${lxc.name}`)">
-                        {{ $t('manage') }}
+                    <div class="d-flex ga-6 mt-1">
+                      <div style="flex: 1 1 0; min-width: 0">
+                        <div class="text-body-2"><span class="text-medium-emphasis">{{ $t('cpu') }}</span> {{ cpuText(lxc) }}</div>
+                        <v-progress-linear :model-value="cpuPercent(lxc)" :color="usageColor(cpuPercent(lxc))" height="3" rounded bg-opacity="0.15" />
+                      </div>
+                      <div style="flex: 1 1 0; min-width: 0">
+                        <div class="text-body-2"><span class="text-medium-emphasis">{{ $t('memory') }}</span> {{ memoryText(lxc) }}</div>
+                        <v-progress-linear :model-value="memoryPercent(lxc)" :color="usageColor(memoryPercent(lxc))" height="3" rounded bg-opacity="0.15" />
+                      </div>
+                    </div>
+
+                    <div class="d-flex align-center flex-wrap ga-2 mt-2">
+                      <span v-if="lxc.ipv4 && lxc.ipv4.length" class="text-caption copy-ip" @click.stop="copyText(lxc.ipv4.join(', '))">{{ lxc.ipv4.join(', ') }}</span>
+                      <v-spacer />
+                      <span v-if="lxc.storage_size_human" class="text-caption">{{ lxc.storage_size_human }}</span>
+                      <v-btn variant="text" icon size="x-small" :loading="lxc.calculating_storage" :disabled="lxc.invalid_config" :title="$t('calculate directory size')" color="primary" @click.stop="calculateContainerSize(lxc)">
+                        <v-icon size="16">mdi-calculator</v-icon>
                       </v-btn>
-                    </td>
-
-                    <td style="padding: 4px 8px; vertical-align: middle">{{ lxc.cpu.usage ? lxc.cpu.usage.toFixed(2) : '0' }} {{ lxc.cpu.unit ? lxc.cpu.unit : '%' }}</td>
-
-                    <td style="padding: 4px 8px; vertical-align: middle">
-                      {{ lxc.memory.formatted ? lxc.memory.formatted : '-' }}
-                    </td>
-
-                    <td style="padding: 4px 8px; vertical-align: middle">
-                      <div class="d-flex align-center ga-1" style="overflow: hidden">
-                        <span v-if="lxc.storage_size_human" class="text-caption" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ lxc.storage_size_human }}</span>
-                        <v-btn
-                          variant="text"
-                          icon
-                          size="x-small"
-                          :loading="lxc.calculating_storage"
-                          :disabled="lxc.invalid_config"
-                          @click.stop="calculateContainerSize(lxc)"
-                          :title="$t('calculate directory size')"
-                          color="primary"
-                        >
-                          <v-icon size="16">mdi-calculator</v-icon>
-                        </v-btn>
-                      </div>
-                    </td>
-
-                    <td style="padding: 4px 8px; vertical-align: middle">
-                      <div class="text-caption-2 mt-1" v-if="Array.isArray(lxc.ipv4) && lxc.ipv4.length">
-                        {{ Array.isArray(lxc.ipv4) && lxc.ipv4.length ? lxc.ipv4.join(', ') : '' }}
-                      </div>
-                      <div class="text-caption-2 mt-1" v-if="Array.isArray(lxc.ipv6) && lxc.ipv6.length">
-                        {{ Array.isArray(lxc.ipv6) && lxc.ipv6.length ? lxc.ipv6.join(', ') : '' }}
-                      </div>
-                    </td>
-
-                    <td style="padding: 4px 8px; vertical-align: middle">
-                      <v-switch v-model="lxc.autostart" color="green" hide-details density="compact" @change="switchAutostart(lxc)" />
-                    </td>
-
-                    <td style="padding: 4px 8px; vertical-align: middle"></td>
-                  </tr>
+                      <v-btn variant="text" icon="mdi-backup-restore" size="x-small" color="primary" :disabled="!lxc.name" :title="`${$t('backups')} / ${$t('snapshots')}`" @click.stop="$router.push(`/lxc/backups/${lxc.name}`)" />
+                      <v-switch v-model="lxc.autostart" color="green" hide-details density="compact" class="flex-grow-0" :title="$t('autostart')" @change="switchAutostart(lxc)" />
+                    </div>
+                  </v-card>
                 </template>
               </draggable>
-            </v-table>
-          </v-card-text>
-        </v-card>
+
+              <v-table v-else-if="filteredLxcs.length" class="bg-transparent lxc-table">
+                <thead>
+                  <tr style="background-color: rgba(0, 0, 0, 0.04)">
+                    <th style="width: 42px"></th>
+                    <th style="min-width: 200px">{{ $t('name') }}</th>
+                    <th style="width: 70px">{{ $t('backups') }}</th>
+                    <th style="min-width: 120px">{{ $t('storage') }}</th>
+                    <th style="min-width: 130px">{{ $t('cpu') }}</th>
+                    <th style="min-width: 130px">{{ $t('memory') }}</th>
+                    <th style="min-width: 150px">{{ $t('ip') }}</th>
+                    <th style="width: 90px">{{ $t('autostart') }}</th>
+                  </tr>
+                </thead>
+
+                <draggable v-model="lxcs" tag="tbody" item-key="Id" handle=".drag-handle" @end="onDragEnd">
+                  <template #item="{ element: lxc }">
+                    <tr v-if="filteredLxcs.includes(lxc)" :id="lxc.Id">
+                      <td>
+                        <lxc-actions :lxc="lxc" v-on="actionHandlers">
+                          <template #activator="{ props }">
+                            <v-icon v-if="lxc.invalid_config" v-bind="props" color="error" class="drag-handle" style="cursor: pointer">mdi-file-alert</v-icon>
+                            <v-img v-else v-bind="props" class="drag-handle" :src="getLxcIconSrc(lxc)" alt="lxc image" width="24" height="24" style="cursor: pointer">
+                              <template #error>
+                                <v-icon color="grey-darken-1">mdi-image-off</v-icon>
+                              </template>
+                            </v-img>
+                          </template>
+                        </lxc-actions>
+                      </td>
+
+                      <td>
+                        <div class="d-flex align-center ga-2">
+                          <span class="status-dot" :class="`status-${lxc.state}`" :title="stateLabel(lxc.state)"></span>
+                          <span class="font-weight-medium">{{ lxc.name }}</span>
+                          <v-chip v-if="lxc.unprivileged" size="x-small" variant="tonal">{{ $t('unprivileged') }}</v-chip>
+                          <v-chip v-if="lxc.active_operation" size="x-small" variant="tonal" color="warning">{{ lxc.active_operation }} {{ $t('running') }}</v-chip>
+                        </div>
+                        <div class="text-caption text-medium-emphasis">{{ lxc.distribution || '-' }} · {{ lxc.architecture }}</div>
+                      </td>
+
+                      <td>
+                        <v-btn variant="text" icon="mdi-backup-restore" size="small" color="primary" :disabled="!lxc.name" :title="`${$t('backups')} / ${$t('snapshots')}`" @click.stop="$router.push(`/lxc/backups/${lxc.name}`)" />
+                      </td>
+
+                      <td>
+                        <div class="d-flex align-center ga-1" style="overflow: hidden">
+                          <span v-if="lxc.storage_size_human" class="text-body-2" style="white-space: nowrap">{{ lxc.storage_size_human }}</span>
+                          <v-btn variant="text" icon size="x-small" :loading="lxc.calculating_storage" :disabled="lxc.invalid_config" :title="$t('calculate directory size')" color="primary" @click.stop="calculateContainerSize(lxc)">
+                            <v-icon size="16">mdi-calculator</v-icon>
+                          </v-btn>
+                        </div>
+                      </td>
+
+                      <td>
+                        <div class="text-body-2">{{ cpuText(lxc) }}</div>
+                        <v-progress-linear :model-value="cpuPercent(lxc)" :color="usageColor(cpuPercent(lxc))" height="4" rounded bg-opacity="0.15" />
+                      </td>
+
+                      <td>
+                        <div class="text-body-2">{{ memoryText(lxc) }}</div>
+                        <v-progress-linear :model-value="memoryPercent(lxc)" :color="usageColor(memoryPercent(lxc))" height="4" rounded bg-opacity="0.15" />
+                      </td>
+
+                      <td>
+                        <div v-if="lxc.ipv4 && lxc.ipv4.length" class="text-body-2 copy-ip" :title="$t('copy')" @click.stop="copyText(lxc.ipv4.join(', '))">{{ lxc.ipv4.join(', ') }}</div>
+                        <v-tooltip v-if="lxc.ipv6 && lxc.ipv6.length" location="bottom">
+                          <template #activator="{ props }">
+                            <span v-bind="props" class="text-caption text-medium-emphasis copy-ip" @click.stop="copyText(lxc.ipv6.join(', '))">IPv6 ({{ lxc.ipv6.length }})</span>
+                          </template>
+                          <div v-for="ip in lxc.ipv6" :key="ip">{{ ip }}</div>
+                        </v-tooltip>
+                      </td>
+
+                      <td>
+                        <v-switch v-model="lxc.autostart" color="green" hide-details density="compact" @change="switchAutostart(lxc)" />
+                      </td>
+                    </tr>
+                  </template>
+                </draggable>
+              </v-table>
+            </v-card-text>
+          </v-card>
+        </v-container>
       </v-container>
-    </v-container>
     </pull-to-refresh>
   </v-container>
 
@@ -371,6 +363,8 @@ import { openTerminalPopup } from '@/composables/terminalpopup';
 import FileEditDialog from '@/components/fileEditDialog.vue';
 import FsNavigatorDialog from '@/components/fsNavigatorDialog.vue';
 import PullToRefresh from '@/components/pullToRefresh.vue';
+import LxcActions from '@/components/actions/lxcActions.vue';
+import { useDisplay } from 'vuetify';
 import { io } from 'socket.io-client';
 
 const editFileDialogVisible = ref(false);
@@ -384,6 +378,7 @@ const lxcs = ref([]);
 const images = ref([]);
 const { call } = useApi();
 const { t } = useI18n();
+const { mdAndDown } = useDisplay();
 const createDialog = reactive({
   value: false,
   name: '',
@@ -409,9 +404,69 @@ const lxcImagesLoading = ref(true);
 const searchTerm = ref('');
 const filteredLxcs = computed(() => {
   const term = (searchTerm.value || '').trim().toLowerCase();
-  if (!term) return lxcs.value;
-  return lxcs.value.filter((lxc) => lxc.name && lxc.name.toLowerCase().includes(term));
+  return lxcs.value.filter((lxc) => {
+    if (!term) return true;
+    return lxc.name && lxc.name.toLowerCase().includes(term);
+  });
 });
+const outerCardMobileStyle = { marginBottom: '80px', background: 'transparent', border: 'none', boxShadow: 'none' };
+
+const stateLabel = (state) => {
+  if (state === 'running') return t('running');
+  if (state === 'stopped') return t('stopped');
+  if (state === 'frozen') return t('frozen');
+  return state;
+};
+
+const clampPercent = (value) => {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.min(100, num));
+};
+
+const cpuPercent = (lxc) => {
+  if (lxc.state !== 'running' || !lxc.cpu || !lxc.cpu.usage) return 0;
+  return clampPercent(lxc.cpu.usage);
+};
+
+const cpuText = (lxc) => {
+  if (lxc.state !== 'running') return '-';
+  const usage = lxc.cpu && lxc.cpu.usage ? lxc.cpu.usage.toFixed(2) : '0';
+  return `${usage} ${lxc.cpu && lxc.cpu.unit ? lxc.cpu.unit : '%'}`;
+};
+
+const memoryPercent = (lxc) => {
+  if (lxc.state !== 'running' || !lxc.memory) return 0;
+  const m = lxc.memory;
+  if (typeof m.percent === 'number') return clampPercent(m.percent);
+  const limit = m.limit || m.total;
+  if (typeof m.usage === 'number' && typeof limit === 'number' && limit > 0) return clampPercent((m.usage / limit) * 100);
+  return 0;
+};
+
+const memoryText = (lxc) => {
+  if (lxc.state !== 'running') return '-';
+  return lxc.memory && lxc.memory.formatted ? lxc.memory.formatted : '-';
+};
+
+const usageColor = (percent) => {
+  if (percent >= 90) return 'error';
+  if (percent >= 70) return 'warning';
+  return 'primary';
+};
+
+const copyText = async (text) => {
+  if (!window.isSecureContext || !navigator.clipboard) {
+    showSnackbarError(t('clipboard api not available in this context'));
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showSnackbarSuccess(t('value copied to clipboard'));
+  } catch (e) {
+    showSnackbarError(t('clipboard api not available in this context'));
+  }
+};
 let socket = null;
 
 onMounted(() => {
@@ -426,6 +481,20 @@ onUnmounted(() => {
     socket = null;
   }
 });
+
+const actionHandlers = {
+  webui: (lxc) => showWebui(lxc),
+  terminal: (lxc) => openTerminal(lxc.name),
+  start: (lxc) => startLXC(lxc.name),
+  stop: (lxc) => stopLXC(lxc.name),
+  restart: (lxc) => restartLXC(lxc.name),
+  kill: (lxc) => killLXC(lxc.name),
+  freeze: (lxc) => freezeLXC(lxc.name),
+  unfreeze: (lxc) => unfreezeLXC(lxc.name),
+  mounts: (lxc) => openMountsDialog(lxc),
+  config: (lxc) => openFileEditor(lxc.config),
+  delete: (lxc) => openDeleteDialog(lxc),
+};
 
 const openFileEditor = (path) => {
   selectedFilePath.value = path;
@@ -735,13 +804,6 @@ const getArchitectuesfromDistribution = (distribution, release) => {
   return image ? image.architectures : [];
 };
 
-const checkWebui = (lxc) => {
-  if (lxc.state === 'running' && lxc.webui) {
-    return true;
-  }
-  return false;
-};
-
 const showWebui = (lxc) => {
   if (!lxc.webui) return;
   let webui = lxc.webui;
@@ -809,3 +871,36 @@ const getLXCWS = () => {
   });
 };
 </script>
+
+<style scoped>
+.lxc-table {
+  --v-table-header-height: 36px;
+}
+.lxc-table td,
+.lxc-table th {
+  padding: 6px 8px !important;
+  vertical-align: middle;
+}
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: rgb(var(--v-theme-error));
+}
+.status-running {
+  background: rgb(var(--v-theme-success));
+}
+.status-stopped {
+  background: rgba(var(--v-theme-on-surface), 0.4);
+}
+.status-frozen {
+  background: rgb(var(--v-theme-info));
+}
+.copy-ip {
+  cursor: pointer;
+}
+.copy-ip:hover {
+  text-decoration: underline;
+}
+</style>

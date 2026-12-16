@@ -1908,5 +1908,7 @@
   "cancelling": "Wird abgebrochen",
   "no auth token found": "Kein Auth Token gefunden",
   "connection error": "Verbindungsfehler",
-  "items selected": "Elemente ausgewählt"
+  "items selected": "Elemente ausgewählt",
+  "frozen": "Eingefroren",
+  "no vms found": "Keine VMs gefunden"
 }
