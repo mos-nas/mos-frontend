@@ -473,13 +473,14 @@
             "
             required
           />
-          <v-checkbox
-            v-if="operationDialog.operation == 'copy'"
-            :model-value="operationDialog.onConflict === 'overwrite'"
-            @update:model-value="(val) => (operationDialog.onConflict = val ? 'overwrite' : 'fail')"
-            :label="$t('overwrite')"
-            hide-details="auto"
-            density="compact"
+          <v-select
+            v-model="operationDialog.onConflict"
+            :items="[
+              { title: $t('conflict fail'), value: 'fail' },
+              { title: $t('overwrite'), value: 'overwrite' },
+              { title: $t('conflict skip'), value: 'skip' },
+            ]"
+            :label="$t('on conflict')"
           />
         </v-container>
       </v-card-text>
