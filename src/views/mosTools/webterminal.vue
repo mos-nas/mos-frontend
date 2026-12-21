@@ -26,6 +26,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { ClipboardAddon } from '@xterm/addon-clipboard';
 import { io } from 'socket.io-client';
 import { showSnackbarError } from '@/composables/snackbar';
+import { copyToClipboard } from '@/composables/clipboard';
 import { useI18n } from 'vue-i18n';
 import '@xterm/xterm/css/xterm.css';
 import { openTerminalPopup } from '@/composables/terminalpopup';
@@ -53,20 +54,7 @@ onMounted(async () => {
     if (!term.hasSelection()) return;
     const selected = term.getSelection();
 
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(selected);
-    } else {
-      const textarea = document.createElement('textarea');
-      textarea.value = selected;
-      textarea.style.cssText = 'position:fixed;opacity:0';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      try {
-        document.execCommand('copy');
-      } catch (e) {}
-      document.body.removeChild(textarea);
-    }
+    copyToClipboard(selected);
   });
 
   // Websocket connection through proxy

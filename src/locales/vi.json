@@ -689,8 +689,6 @@
   "all notifications could not be marked as read": "Không thể đánh dấu tất cả thông báo đã đọc",
   "enable ipv4": "Bật IPv4",
   "enable ipv6": "Bật IPv6",
-  "execCommand copy failed": "Sao chép ExecCommand thất bại",
-  "clipboard api not available in this context": "API bộ nhớ tạm không khả dụng trong ngữ cảnh này",
   "install drivers": "Cài đặt driver",
   "please select the driver you want to install!": "Vui lòng chọn driver bạn muốn cài đặt!",
   "driver": "Driver",

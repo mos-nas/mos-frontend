@@ -188,6 +188,7 @@ import { onMounted, ref, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useOverlay } from '@/composables/useOverlay';
 import { showSnackbarError, showSnackbarSuccess } from '@/composables/snackbar';
+import { copyToClipboard } from '@/composables/clipboard';
 
 const emit = defineEmits(['refresh-drawer', 'refresh-notifications-badge']);
 const { t } = useI18n();
@@ -417,35 +418,10 @@ const validateClientToken = async () => {
 };
 
 const copyAuthToken = async (token) => {
-  try {
-    if (!window.isSecureContext || !navigator.clipboard) {
-      throw new Error(t('clipboard api not available in this context'));
-    }
-    await navigator.clipboard.writeText(token);
+  if (await copyToClipboard(token)) {
     showSnackbarSuccess(t('api token copied to clipboard'));
-  } catch (err) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = token;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '0';
-      ta.style.left = '0';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-
-      if (ok) {
-        showSnackbarSuccess(t('api token copied to clipboard'));
-      } else {
-        throw new Error(t('execCommand copy failed'));
-      }
-    } catch (fallbackErr) {
-      showSnackbarError(t('failed to copy api token') + ': ' + (err?.message || fallbackErr?.message || ''));
-    }
+  } else {
+    showSnackbarError(t('failed to copy api token'));
   }
 };
 </script>

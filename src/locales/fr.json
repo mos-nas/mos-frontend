@@ -653,8 +653,6 @@
   "all notifications could not be marked as read": "Impossible de marquer toutes les notifications comme lues",
   "enable ipv4": "Activer IPv4",
   "enable ipv6": "Activer IPv6",
-  "execCommand copy failed": "Échec de la copie via execCommand",
-  "clipboard api not available in this context": "L'API presse-papiers n'est pas disponible dans ce contexte",
   "install drivers": "Installer les pilotes",
   "please select the driver you want to install!": "Veuillez sélectionner le pilote à installer !",
   "driver": "Pilote",

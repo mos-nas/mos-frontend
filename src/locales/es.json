@@ -675,8 +675,6 @@
   "all notifications could not be marked as read": "No se pudieron marcar todas las notificaciones como leídas",
   "enable ipv4": "Habilitar IPv4",
   "enable ipv6": "Habilitar IPv6",
-  "execCommand copy failed": "No se pudo copiar mediante execCommand",
-  "clipboard api not available in this context": "La API del portapapeles no está disponible en este contexto",
   "install drivers": "Instalar drivers",
   "please select the driver you want to install!": "¡Selecciona el driver que quieres instalar!",
   "driver": "Driver",

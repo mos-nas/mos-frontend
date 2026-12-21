@@ -690,8 +690,6 @@
   "all notifications could not be marked as read": "Alle Benachrichtigungen konnten nicht als gelesen markiert werden",
   "enable ipv6": "IPv6 aktivieren",
   "enable ipv4": "IPv4 aktivieren",
-  "execCommand copy failed": "Kopieren mit execCommand fehlgeschlagen",
-  "clipboard api not available in this context": "Clipboard-API in diesem Kontext nicht verfügbar",
   "install drivers": "Treiber installieren",
   "please select the driver you want to install!": "Bitte wähle den Treiber aus, den du installieren möchtest!",
   "driver": "Treiber",

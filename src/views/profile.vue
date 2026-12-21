@@ -121,7 +121,7 @@
           density="compact"
           class="mt-2"
           append-inner-icon="mdi-content-copy"
-          @click:append-inner="copyToClipboard(mfaQrDialog.secret)"
+          @click:append-inner="copyValue(mfaQrDialog.secret)"
         />
         <v-text-field
           v-model="mfaQrDialog.otpauth_url"
@@ -130,7 +130,7 @@
           variant="outlined"
           density="compact"
           append-inner-icon="mdi-content-copy"
-          @click:append-inner="copyToClipboard(mfaQrDialog.otpauth_url)"
+          @click:append-inner="copyValue(mfaQrDialog.otpauth_url)"
         />
         <v-text-field
           v-model="mfaQrDialog.code"
@@ -197,6 +197,7 @@
 import { onMounted, ref, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { showSnackbarError, showSnackbarSuccess } from '@/composables/snackbar';
+import { copyToClipboard } from '@/composables/clipboard';
 import { useTheme } from 'vuetify';
 import { useApi } from '@/composables/useApi';
 import { useServerInfo } from '@/composables/useServerInfo';
@@ -435,36 +436,11 @@ const setupMfa = async () => {
   }
 };
 
-const copyToClipboard = async (value) => {
-  try {
-    if (!window.isSecureContext || !navigator.clipboard) {
-      throw new Error(t('clipboard api not available in this context'));
-    }
-    await navigator.clipboard.writeText(value);
+const copyValue = async (value) => {
+  if (await copyToClipboard(value)) {
     showSnackbarSuccess(t('value copied to clipboard'));
-  } catch (err) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = value;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '0';
-      ta.style.left = '0';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-
-      if (ok) {
-        showSnackbarSuccess(t('value copied to clipboard'));
-      } else {
-        throw new Error(t('execCommand copy failed'));
-      }
-    } catch (fallbackErr) {
-      showSnackbarError(t('failed to copy value') + ': ' + (err?.message || fallbackErr?.message || ''));
-    }
+  } else {
+    showSnackbarError(t('failed to copy value'));
   }
 };
 </script>

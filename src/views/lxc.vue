@@ -355,6 +355,7 @@
 <script setup>
 import { ref, onMounted, reactive, onUnmounted, computed } from 'vue';
 import { showSnackbarError, showSnackbarSuccess } from '@/composables/snackbar';
+import { copyToClipboard } from '@/composables/clipboard';
 import draggable from 'vuedraggable';
 import { useI18n } from 'vue-i18n';
 import { useOverlay } from '@/composables/useOverlay';
@@ -456,15 +457,10 @@ const usageColor = (percent) => {
 };
 
 const copyText = async (text) => {
-  if (!window.isSecureContext || !navigator.clipboard) {
-    showSnackbarError(t('clipboard api not available in this context'));
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(text);
+  if (await copyToClipboard(text)) {
     showSnackbarSuccess(t('value copied to clipboard'));
-  } catch (e) {
-    showSnackbarError(t('clipboard api not available in this context'));
+  } else {
+    showSnackbarError(t('failed to copy value'));
   }
 };
 let socket = null;

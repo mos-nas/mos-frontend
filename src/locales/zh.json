@@ -687,8 +687,6 @@
   "all notifications could not be marked as read": "无法将所有通知标为已读",
   "enable ipv4": "启用 IPv4",
   "enable ipv6": "启用 IPv6",
-  "execCommand copy failed": "执行复制命令失败",
-  "clipboard api not available in this context": "当前环境不支持剪贴板 API",
   "install drivers": "安装驱动",
   "please select the driver you want to install!": "请选择要安装的驱动！",
   "driver": "驱动",
