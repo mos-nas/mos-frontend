@@ -297,6 +297,12 @@
                           </v-list>
 
                           <v-list v-else>
+                            <v-list-item v-if="dockers.find((d) => d.Names && d.Names[0] === containerName)?.State === 'running'" @click="openTerminal(containerName)">
+                              <template #prepend>
+                                <v-icon>mdi-console</v-icon>
+                              </template>
+                              <v-list-item-title>{{ $t('terminal') }}</v-list-item-title>
+                            </v-list-item>
                             <v-list-item @click="openTerminalLogs(containerName)">
                               <template #prepend>
                                 <v-icon>mdi-math-log</v-icon>
