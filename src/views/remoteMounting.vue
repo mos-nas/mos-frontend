@@ -107,6 +107,7 @@
         <v-select v-if="newRemoteDialog.type === 'smb'" v-model="newRemoteDialog.version" :items="['1.0', '2.0', '2.1', '3.0', '3.02', '3.1.1', '3.2']" :label="$t('version')" required></v-select>
         <!--<v-text-field v-model.number="newRemoteDialog.uid" :label="$t('uid')" type="number" required></v-text-field>
           <v-text-field v-model.number="newRemoteDialog.gid" :label="$t('gid')" type="number" required></v-text-field>-->
+        <v-text-field v-model="newRemoteDialog.options" :label="$t('options')"></v-text-field>
         <v-switch v-model="newRemoteDialog.auto_mount" :label="$t('automount')" inset color="green" hide-details="auto" density="compact"></v-switch>
       </v-card-text>
       <v-divider />
@@ -132,6 +133,7 @@
         <v-select v-if="changeDialog.type === 'smb'" v-model="changeDialog.version" :items="['1.0', '2.0', '2.1', '3.0', '3.02', '3.1.1', '3.2']" :label="$t('version')" required></v-select>
         <!--<v-text-field v-model.number="changeDialog.uid" :label="$t('uid')" type="number" required></v-text-field>
           <v-text-field v-model.number="changeDialog.gid" :label="$t('gid')" type="number" required></v-text-field>-->
+        <v-text-field v-model="changeDialog.options" :label="$t('options')"></v-text-field>
         <v-switch v-model="changeDialog.auto_mount" :label="$t('automount')" inset color="green" hide-details="auto" density="compact"></v-switch>
       </v-card-text>
       <v-divider />
@@ -217,6 +219,7 @@ const newRemoteDialog = reactive({
   password: '',
   domain: '',
   version: '3.0',
+  options: '',
   uid: 500,
   gid: 500,
   auto_mount: true,
@@ -236,6 +239,7 @@ const changeDialog = reactive({
   password: '',
   domain: '',
   version: '',
+  options: '',
   uid: 0,
   gid: 0,
   auto_mount: true,
@@ -266,6 +270,7 @@ const openChangeDialog = (remote) => {
   //changeDialog.password = remote.password;
   changeDialog.domain = remote.domain;
   changeDialog.version = remote.version;
+  changeDialog.options = Array.isArray(remote.options) ? remote.options.join(',') : remote.options || '';
   //changeDialog.uid = remote.uid;
   //changeDialog.gid = remote.gid;
   changeDialog.auto_mount = remote.auto_mount;
@@ -280,6 +285,7 @@ const clearRemoteDialog = () => {
   newRemoteDialog.password = '';
   newRemoteDialog.domain = '';
   newRemoteDialog.version = '3.0';
+  newRemoteDialog.options = '';
   //newRemoteDialog.uid = 500;
   //newRemoteDialog.gid = 500;
   newRemoteDialog.auto_mount = true;
@@ -293,10 +299,17 @@ const clearChangeDialog = () => {
   changeDialog.password = '';
   changeDialog.domain = '';
   changeDialog.version = '3.0';
+  changeDialog.options = '';
   //changeDialog.uid = 500;
   //changeDialog.gid = 500;
   changeDialog.auto_mount = true;
 };
+
+const parseOptions = (value) =>
+  value
+    .split(',')
+    .map((option) => option.trim())
+    .filter(Boolean);
 
 const getRemotes = async () => {
   try {
@@ -327,6 +340,7 @@ const createRemote = async () => {
     password: newRemoteDialog.password,
     domain: newRemoteDialog.domain,
     version: newRemoteDialog.version,
+    options: parseOptions(newRemoteDialog.options),
     //uid: newRemoteDialog.uid,
     //gid: newRemoteDialog.gid,
     auto_mount: newRemoteDialog.auto_mount,
@@ -395,6 +409,7 @@ const updateRemote = async () => {
     password: changeDialog.password,
     domain: changeDialog.domain,
     version: changeDialog.version,
+    options: parseOptions(changeDialog.options),
     //uid: changeDialog.uid,
     //gid: changeDialog.gid,
     auto_mount: changeDialog.auto_mount,
