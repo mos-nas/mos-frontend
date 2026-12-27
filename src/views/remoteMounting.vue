@@ -107,7 +107,7 @@
         <v-select v-if="newRemoteDialog.type === 'smb'" v-model="newRemoteDialog.version" :items="['1.0', '2.0', '2.1', '3.0', '3.02', '3.1.1', '3.2']" :label="$t('version')" required></v-select>
         <!--<v-text-field v-model.number="newRemoteDialog.uid" :label="$t('uid')" type="number" required></v-text-field>
           <v-text-field v-model.number="newRemoteDialog.gid" :label="$t('gid')" type="number" required></v-text-field>-->
-        <v-text-field v-model="newRemoteDialog.options" :label="$t('options')"></v-text-field>
+        <v-text-field v-model="newRemoteDialog.options" :label="$t('options')" hide-details="auto" density="compact" class="mb-2"></v-text-field>
         <v-switch v-model="newRemoteDialog.auto_mount" :label="$t('automount')" inset color="green" hide-details="auto" density="compact"></v-switch>
       </v-card-text>
       <v-divider />
@@ -133,7 +133,7 @@
         <v-select v-if="changeDialog.type === 'smb'" v-model="changeDialog.version" :items="['1.0', '2.0', '2.1', '3.0', '3.02', '3.1.1', '3.2']" :label="$t('version')" required></v-select>
         <!--<v-text-field v-model.number="changeDialog.uid" :label="$t('uid')" type="number" required></v-text-field>
           <v-text-field v-model.number="changeDialog.gid" :label="$t('gid')" type="number" required></v-text-field>-->
-        <v-text-field v-model="changeDialog.options" :label="$t('options')"></v-text-field>
+        <v-text-field v-model="changeDialog.options" :label="$t('options')" hide-details="auto" density="compact" class="mb-2"></v-text-field>
         <v-switch v-model="changeDialog.auto_mount" :label="$t('automount')" inset color="green" hide-details="auto" density="compact"></v-switch>
       </v-card-text>
       <v-divider />
