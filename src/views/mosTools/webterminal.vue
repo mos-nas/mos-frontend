@@ -63,7 +63,6 @@ onMounted(async () => {
   socket = io(wsUrl ? `${wsUrl}/terminal` : '/terminal', { path: '/api/v1/socket.io/' });
 
   socket.on('connect', async () => {
-    term.write(t('connection to mos terminal established') + '\r\n');
     if (everJoined) {
       await createTerminalSession();
     }
