@@ -15,6 +15,7 @@ import '@xterm/xterm/css/xterm.css';
 let socket, term;
 let resizeObserver;
 let rafId = 0;
+let joinConfirmed = false;
 let previousStyles = null;
 const emit = defineEmits(['refresh-drawer', 'refresh-notifications-badge']);
 const { t } = useI18n();
@@ -74,6 +75,7 @@ onMounted(() => {
   });
 
   socket.on('session-joined', () => {
+    joinConfirmed = true;
     fit();
     socket.emit('terminal-resize', { cols: term.cols, rows: term.rows });
   });
@@ -83,14 +85,17 @@ onMounted(() => {
   });
 
   term.onData((data) => {
+    if (!joinConfirmed) return;
     socket.emit('terminal-input', data);
   });
 
   term.onResize(({ cols, rows }) => {
+    if (!joinConfirmed) return;
     socket.emit('terminal-resize', { cols, rows });
   });
 
   socket.on('disconnect', () => {
+    joinConfirmed = false;
     term.write('\r\n' + t('connection closed') + '\r\n');
   });
 

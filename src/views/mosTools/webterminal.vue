@@ -38,7 +38,8 @@ const fitAddon = new FitAddon();
 let socket;
 let term;
 let resizeObserver;
-let joined = false;
+let joinConfirmed = false;
+let everJoined = false;
 const sessions = ref([]);
 
 onMounted(async () => {
@@ -61,22 +62,21 @@ onMounted(async () => {
   const wsUrl = __WS_BASE_URL__ || '';
   socket = io(wsUrl ? `${wsUrl}/terminal` : '/terminal', { path: '/api/v1/socket.io/' });
 
-  socket.on('connect', () => {
-    if (!joined) {
-      joined = true;
-      term.write(t('connection to mos terminal established') + '\r\n');
-      // Session-Infos senden
-      socket.emit('join-session', {
-        sessionId: sessions.value[0].sessionId,
-        token: localStorage.getItem('authToken'),
-      });
+  socket.on('connect', async () => {
+    term.write(t('connection to mos terminal established') + '\r\n');
+    if (everJoined) {
+      await createTerminalSession();
     }
+    everJoined = true;
+    socket.emit('join-session', {
+      sessionId: sessions.value[sessions.value.length - 1].sessionId,
+      token: localStorage.getItem('authToken'),
+    });
   });
 
-  // Wait for join confirmation
   socket.on('session-joined', (data) => {
+    joinConfirmed = true;
     fitAddon.fit();
-    // Aktuelle Größe nach fit() an Server senden
     socket.emit('terminal-resize', { cols: term.cols, rows: term.rows });
   });
 
@@ -87,11 +87,13 @@ onMounted(async () => {
 
   // Send input to Server
   term.onData((data) => {
+    if (!joinConfirmed) return;
     socket.emit('terminal-input', data);
   });
 
   // Resize handling
   term.onResize(({ cols, rows }) => {
+    if (!joinConfirmed) return;
     socket.emit('terminal-resize', { cols, rows });
   });
 
@@ -109,6 +111,7 @@ onMounted(async () => {
 
   // Catch disconnect
   socket.on('disconnect', () => {
+    joinConfirmed = false;
     term.write('\r\n' + t('connection closed') + '\r\n');
   });
 });
