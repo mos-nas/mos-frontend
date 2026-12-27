@@ -67,7 +67,6 @@ onMounted(() => {
   const sessionId = params.get('sessionId');
 
   socket.on('connect', () => {
-    term.write(t('connection to mos terminal established') + '\r\n');
     socket.emit('join-session', {
       sessionId: sessionId,
       token: localStorage.getItem('authToken'),
