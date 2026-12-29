@@ -14,7 +14,7 @@
       </v-container>
       <v-container fluid class="pa-0">
           <v-skeleton-loader v-if="sensorsLoading" type="card" />
-          <v-card v-else class="pa-0" style="margin-bottom: 80px">
+          <v-card v-else class="pa-0 mb-4">
             <v-row class="pa-4 pb-0">
                 <v-col cols="12">
                     <v-text-field v-model="searchQuery"
@@ -68,6 +68,9 @@
               </v-data-table>
             </v-card-text>
           </v-card>
+          <div style="margin-bottom: 80px">
+            <sensorSuggestions :mappings="sensors" @added="getSensors" />
+          </div>
       </v-container>
     </v-container>
   </v-container>
@@ -271,6 +274,7 @@ import { onMounted, ref, computed } from 'vue';
 import { showSnackbarError, showSnackbarSuccess } from '@/composables/snackbar';
 import { useI18n } from 'vue-i18n';
 import { useOverlay } from '@/composables/useOverlay';
+import sensorSuggestions from '@/components/sensorSuggestions.vue';
 
 const emit = defineEmits(['refresh-drawer', 'refresh-notifications-badge']);
 const { overlay } = useOverlay();
