@@ -4,7 +4,7 @@
     <v-card-text>
       <div class="text-body-2 mb-2">{{ $t('suggested sensors hint') }}</div>
       <template v-for="group in groups" :key="group.type">
-        <div class="text-subtitle-2 text-capitalize mt-3">{{ group.type }}</div>
+        <div class="text-subtitle-2 mt-3">{{ $t(group.type) }}</div>
         <v-row v-for="item in group.items" :key="item.source" dense align="center">
           <v-col cols="auto">
             <v-checkbox-btn v-model="item.selected" :aria-label="item.name" />
