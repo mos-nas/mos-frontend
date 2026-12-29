@@ -11,13 +11,14 @@
           </v-list-item>
           <v-list-item v-else v-for="operation in operations" :key="operation.id" class="mb-4">
             <div style="width: 100%">
-              <div class="d-flex align-center justify-space-between mb-2">
-                <div>
+              <div class="d-flex align-center justify-space-between ga-2 mb-2">
+                <!-- a long path is cut with dots, it does not push the status out of a narrow window -->
+                <div style="min-width: 0">
                   <v-list-item-title>{{ $t(operation.operation) }}</v-list-item-title>
                   <v-list-item-subtitle class="text-caption">{{ $t('from') }}: {{ Array.isArray(operation.source) ? operation.source.join(', ') : operation.source }}</v-list-item-subtitle>
                   <v-list-item-subtitle class="text-caption">{{ $t('to') }}: {{ operation.destination }}</v-list-item-subtitle>
                 </div>
-                <div class="d-flex align-center ga-2">
+                <div class="d-flex align-center ga-2 flex-shrink-0">
                   <v-chip :color="operation.status === 'completed' ? 'success' : operation.status === 'failed' ? 'error' : 'warning'" size="small" variant="tonal">
                     {{ $t(operation.status) }}
                   </v-chip>
