@@ -14,7 +14,7 @@
       </v-container>
       <v-container fluid class="pa-0">
           <v-skeleton-loader v-if="sensorsLoading" type="card" />
-          <v-card v-else class="pa-0 mb-4">
+          <v-card v-else class="pa-0" style="margin-bottom: 80px">
             <v-row class="pa-4 pb-0">
                 <v-col cols="12">
                     <v-text-field v-model="searchQuery"
@@ -68,9 +68,6 @@
               </v-data-table>
             </v-card-text>
           </v-card>
-          <div style="margin-bottom: 80px">
-            <sensorSuggestions :mappings="sensors" @added="getSensors" />
-          </div>
       </v-container>
     </v-container>
   </v-container>
@@ -103,6 +100,7 @@
     <v-card class="pa-0">
       <v-card-title>{{ $t('create sensor') }}</v-card-title>
       <v-card-text>
+        <sensorSuggestions @listed="(count) => (listedSuggestions = count)" @ticked="(count) => (tickedSuggestions = count)" @added="onSuggestionsAdded" />
         <v-row>
           <v-col cols="12" md="6">
             <v-form>
@@ -163,9 +161,10 @@
         </v-row>
       </v-card-text>
       <v-divider />
-      <v-card-actions style="position: sticky; bottom: 0; z-index: 2; background: var(--v-theme-surface, #fff);">
+      <!-- over the list, the buttons need a background of their own, or they read as part of it -->
+      <v-card-actions :style="`position: sticky; bottom: 0; z-index: 2; background: ${listedSuggestions ? 'rgb(var(--v-theme-surface))' : 'var(--v-theme-surface, #fff)'};`">
         <v-btn @click="createSensorDialog.value = false" color="onPrimary">{{ $t('cancel') }}</v-btn>
-        <v-btn @click="createSensor()" color="onPrimary">{{ $t('create') }}</v-btn>
+        <v-btn @click="createSensor()" color="onPrimary" :disabled="onlySuggestionsTicked">{{ $t('create') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -324,6 +323,20 @@ const editSensorDialog = ref({
   divisor: null,
   enabled: true,
 });
+
+// Create is for the sensor filled in by hand: not while only suggestions are ticked
+const tickedSuggestions = ref(0);
+const listedSuggestions = ref(0);
+const onlySuggestionsTicked = computed(() => {
+  const { name, type, subtype, source, unit } = createSensorDialog.value;
+  return tickedSuggestions.value > 0 && ![name, type, subtype, source, unit].some(Boolean);
+});
+
+// Closes when everything ticked was added, as after Create; what failed stays ticked in the open dialog
+const onSuggestionsAdded = async (all) => {
+  if (all) createSensorDialog.value.value = false;
+  await getSensors();
+};
 
 const viewSettingsDialog = ref(false);
 const viewSettings = ref({
