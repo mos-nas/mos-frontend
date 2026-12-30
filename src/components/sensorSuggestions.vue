@@ -1,5 +1,4 @@
 <template>
-  <!-- Folded when there are more than a few, so the fields below stay in reach -->
   <v-expansion-panels v-if="suggestions.length" v-model="open" class="mb-6">
     <v-expansion-panel value="suggested">
       <v-expansion-panel-title>{{ $t('suggested sensors') }} ({{ suggestions.length }})</v-expansion-panel-title>
@@ -11,7 +10,6 @@
             <v-col cols="auto">
               <v-checkbox-btn v-model="item.selected" :aria-label="item.name" />
             </v-col>
-            <!-- in a narrow dialog the value goes to the next line, so the name stays readable -->
             <v-col style="min-width: 150px">
               <v-text-field v-model="item.name" :aria-label="`${$t('name')}: ${item.source}`" density="compact" variant="outlined" hide-details />
             </v-col>
@@ -34,7 +32,6 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { showSnackbarError, showSnackbarSuccess } from '@/composables/snackbar';
 
-// Part of the Create Sensor dialog: mounted, and so loaded, each time the dialog opens
 const emit = defineEmits(['added', 'listed', 'ticked']);
 const { t } = useI18n();
 
@@ -54,7 +51,6 @@ async function load() {
     const res = await fetch('/api/v1/mos/sensors/detected', {
       headers: { Authorization: 'Bearer ' + localStorage.getItem('authToken') },
     });
-    // An API without this route: the dialog stays as it is
     if (res.status === 404) return;
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || t('unknown error'));
 
@@ -88,7 +84,6 @@ async function addSelected() {
       body: JSON.stringify(selected.value.map(({ name, type, subtype, unit, source }) => ({ name: name.trim(), type, subtype, unit, source, enabled: true }))),
     });
 
-    // 201 all created, 207 some, 400 none
     const result = await res.json().catch(() => ({}));
     if (!res.ok || result.errors?.length) {
       showSnackbarError(t('sensor could not be created'), result.errors?.[0]?.error || result.error || t('unknown error'));

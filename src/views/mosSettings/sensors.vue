@@ -161,7 +161,6 @@
         </v-row>
       </v-card-text>
       <v-divider />
-      <!-- over the list, the buttons need a background of their own, or they read as part of it -->
       <v-card-actions :style="`position: sticky; bottom: 0; z-index: 2; background: ${listedSuggestions ? 'rgb(var(--v-theme-surface))' : 'var(--v-theme-surface, #fff)'};`">
         <v-btn @click="createSensorDialog.value = false" color="onPrimary">{{ $t('cancel') }}</v-btn>
         <v-btn @click="createSensor()" color="onPrimary" :disabled="onlySuggestionsTicked">{{ $t('create') }}</v-btn>
@@ -324,7 +323,6 @@ const editSensorDialog = ref({
   enabled: true,
 });
 
-// Create is for the sensor filled in by hand: not while only suggestions are ticked
 const tickedSuggestions = ref(0);
 const listedSuggestions = ref(0);
 const onlySuggestionsTicked = computed(() => {
@@ -332,7 +330,6 @@ const onlySuggestionsTicked = computed(() => {
   return tickedSuggestions.value > 0 && ![name, type, subtype, source, unit].some(Boolean);
 });
 
-// Closes when everything ticked was added, as after Create; what failed stays ticked in the open dialog
 const onSuggestionsAdded = async (all) => {
   if (all) createSensorDialog.value.value = false;
   await getSensors();
