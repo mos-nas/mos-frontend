@@ -11,14 +11,15 @@
           </v-list-item>
           <v-list-item v-else v-for="operation in operations" :key="operation.id" class="mb-4">
             <div style="width: 100%">
-              <div class="d-flex align-center justify-space-between mb-2">
-                <div>
+              <div class="d-flex align-center justify-space-between ga-2 mb-2">
+                <!-- a long path is cut with dots, it does not push the status out of a narrow window -->
+                <div style="min-width: 0">
                   <v-list-item-title>{{ $t(operation.operation) }}</v-list-item-title>
                   <v-list-item-subtitle class="text-caption">{{ $t('from') }}: {{ Array.isArray(operation.source) ? operation.source.join(', ') : operation.source }}</v-list-item-subtitle>
                   <v-list-item-subtitle class="text-caption">{{ $t('to') }}: {{ operation.destination }}</v-list-item-subtitle>
                 </div>
-                <div class="d-flex align-center ga-2">
-                  <v-chip :color="operation.status === 'completed' ? 'success' : operation.status === 'error' ? 'error' : 'warning'" size="small" variant="tonal">
+                <div class="d-flex align-center ga-2 flex-shrink-0">
+                  <v-chip :color="operation.status === 'completed' ? 'success' : operation.status === 'failed' ? 'error' : 'warning'" size="small" variant="tonal">
                     {{ $t(operation.status) }}
                   </v-chip>
                   <v-btn
@@ -33,9 +34,11 @@
                 </div>
               </div>
               <div class="d-flex align-center ga-2 mb-2">
-                <v-progress-linear :model-value="operation.progress" :color="operation.status === 'error' ? 'error' : 'primary'" height="6" />
+                <v-progress-linear :model-value="operation.progress" :color="operation.status === 'failed' ? 'error' : 'primary'" height="6" />
                 <span class="text-caption font-weight-bold" style="min-width: 40px">{{ operation.progress }}%</span>
               </div>
+              <!-- why it failed, as the API reports it, ex. "rsync exited with code 11" -->
+              <div v-if="operation.status === 'failed' && operation.error" class="text-caption text-error mb-2" style="overflow-wrap: anywhere">{{ operation.error }}</div>
               <div class="d-flex justify-space-between text-caption">
                 <span>{{ operation.bytesTransferred_human }} / {{ operation.bytesTotal_human }}</span>
                 <span>{{ operation.speed_human }}</span>
