@@ -1886,5 +1886,25 @@
   "or add more repositories to expand your selection": "或添加更多存储库以扩大您的选择",
   "manage repositories": "管理存储库",
   "spaces in the container name are removed automatically": "容器名称中的空格会被自动删除",
-  "items selected": "项已选择"
+  "items selected": "项已选择",
+  "hubOtherLists": {
+    "notDownloaded": "该列表已在你的仓库中，但无法下载。",
+    "title": "未启用列表中的结果（{n}）",
+    "intro": "在未启用的已知列表中找到。打开条目即可查看并启用其列表。",
+    "reading": "仍在读取未启用的列表…",
+    "more": "再显示 {n} 项",
+    "list": "列表：{list}",
+    "chip": "列表未启用",
+    "chipHelp": "暂时无法安装：MOS 尚未下载此列表的模板。启用该列表后即可安装。",
+    "details": "详情",
+    "why": "此条目来自未启用的列表 {list}。启用该列表后才能安装。",
+    "switchOn": "启用此列表",
+    "keptBy": "列表 {list} 由 {owner} 维护。",
+    "unchecked": "MOS 不检查其内容：列表维护者决定您的服务器从中安装什么。",
+    "newTab": "在新标签页中打开",
+    "nothingOn": "已启用的列表中没有结果。",
+    "failed": "无法启用该列表，您的列表保持不变。",
+    "notRestored": "无法下载该列表，且无法恢复您的列表。请在仓库中检查。",
+    "unknown": "MOS 没有应答，因此不知道该列表是否已启用。请在仓库中检查。"
+  }
 }

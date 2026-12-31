@@ -1807,5 +1807,25 @@
   "or add more repositories to expand your selection": "O añade más repositorios para ampliar tu selección",
   "manage repositories": "Gestionar repositorios",
   "spaces in the container name are removed automatically": "Spaces in the container name are removed automatically",
-  "items selected": "elementos seleccionados"
+  "items selected": "elementos seleccionados",
+  "hubOtherLists": {
+    "notDownloaded": "La lista está entre tus repositorios, pero no se pudo descargar.",
+    "title": "En listas no activadas ({n})",
+    "intro": "Encontrado en listas conocidas que no están activadas. Abre una entrada para verla y activar su lista.",
+    "reading": "Aún se están leyendo las listas no activadas…",
+    "more": "Mostrar {n} más",
+    "list": "Lista: {list}",
+    "chip": "Lista no activada",
+    "chipHelp": "Aún no se puede instalar: MOS no ha descargado las plantillas de esta lista. Activa la lista para instalarlo.",
+    "details": "Detalles",
+    "why": "Esta entrada es de {list}, una lista no activada. Se puede instalar después de activar la lista.",
+    "switchOn": "Activar esta lista",
+    "keptBy": "La lista {list} la mantiene {owner}.",
+    "unchecked": "MOS no comprueba su contenido: quien mantiene la lista decide lo que tu servidor instala de ella.",
+    "newTab": "Se abre en una pestaña nueva",
+    "nothingOn": "Nada en las listas activadas.",
+    "failed": "No se pudo activar la lista; tus listas siguen como antes.",
+    "notRestored": "No se pudo descargar la lista ni restaurar tus listas. Revísalas en Repositorios.",
+    "unknown": "MOS no respondió, así que no se sabe si la lista se activó. Compruébalo en Repositorios."
+  }
 }

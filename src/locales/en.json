@@ -1916,5 +1916,25 @@
   "connection error": "Connection error",
   "items selected": "items selected",
   "frozen": "Frozen",
-  "no vms found": "No VMs found"
+  "no vms found": "No VMs found",
+  "hubOtherLists": {
+    "notDownloaded": "The list is among your repositories, but it could not be downloaded.",
+    "title": "In lists that are not switched on ({n})",
+    "intro": "Found in known lists that are not switched on. Open one to see it and to switch its list on.",
+    "reading": "Still reading the lists that are not switched on…",
+    "more": "Show {n} more",
+    "list": "List: {list}",
+    "chip": "List not switched on",
+    "chipHelp": "Not installable yet: MOS has not downloaded this list's templates. Switch on the list to install it.",
+    "details": "Details",
+    "why": "This entry is from {list}, a list that is not switched on. It can be installed after the list is switched on.",
+    "switchOn": "Switch on this list",
+    "keptBy": "The list {list} is kept by {owner}.",
+    "unchecked": "MOS does not check its contents: whoever keeps the list decides what your server installs from it.",
+    "newTab": "Opens in a new tab",
+    "nothingOn": "Nothing in the lists that are switched on.",
+    "failed": "The list could not be switched on, your lists are as before.",
+    "notRestored": "The list could not be downloaded and your lists could not be put back. Check them under Repositories.",
+    "unknown": "MOS did not answer, so it is not known whether the list was switched on. Check under Repositories."
+  }
 }

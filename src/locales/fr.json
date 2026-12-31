@@ -1715,5 +1715,25 @@
   "or add more repositories to expand your selection": "Ou ajoutez d'autres référentiels pour agrandir votre sélection",
   "manage repositories": "Gérer les référentiels",
   "spaces in the container name are removed automatically": "Spaces in the container name are removed automatically",
-  "items selected": "éléments sélectionnés"
+  "items selected": "éléments sélectionnés",
+  "hubOtherLists": {
+    "notDownloaded": "La liste figure parmi vos dépôts, mais elle n'a pas pu être téléchargée.",
+    "title": "Dans les listes non activées ({n})",
+    "intro": "Trouvé dans des listes connues qui ne sont pas activées. Ouvrez une entrée pour la voir et activer sa liste.",
+    "reading": "Lecture des listes non activées en cours…",
+    "more": "Afficher {n} de plus",
+    "list": "Liste : {list}",
+    "chip": "Liste non activée",
+    "chipHelp": "Pas encore installable : MOS n'a pas téléchargé les modèles de cette liste. Activez la liste pour l'installer.",
+    "details": "Détails",
+    "why": "Cette entrée vient de {list}, une liste non activée. Elle peut être installée une fois la liste activée.",
+    "switchOn": "Activer cette liste",
+    "keptBy": "La liste {list} est tenue par {owner}.",
+    "unchecked": "MOS ne vérifie pas son contenu : celui qui tient la liste décide de ce que votre serveur en installe.",
+    "newTab": "S'ouvre dans un nouvel onglet",
+    "nothingOn": "Rien dans les listes activées.",
+    "failed": "La liste n'a pas pu être activée, vos listes sont inchangées.",
+    "notRestored": "La liste n'a pas pu être téléchargée et vos listes n'ont pas pu être rétablies. Vérifiez-les sous Dépôts.",
+    "unknown": "MOS n'a pas répondu, on ne sait donc pas si la liste a été activée. Vérifiez sous Dépôts."
+  }
 }

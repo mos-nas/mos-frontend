@@ -1910,5 +1910,25 @@
   "no auth token found": "Không tìm thấy auth token",
   "connection error": "Lỗi kết nối",
   "items selected": "mục đã chọn",
-  "vi": "Tiếng Việt"
+  "vi": "Tiếng Việt",
+  "hubOtherLists": {
+    "notDownloaded": "Danh sách đã có trong các kho của bạn, nhưng không tải về được.",
+    "title": "Trong các danh sách chưa bật ({n})",
+    "intro": "Tìm thấy trong các danh sách đã biết nhưng chưa bật. Mở một mục để xem và bật danh sách của nó.",
+    "reading": "Đang đọc các danh sách chưa bật…",
+    "more": "Hiện thêm {n}",
+    "list": "Danh sách: {list}",
+    "chip": "Danh sách chưa bật",
+    "chipHelp": "Chưa cài đặt được: MOS chưa tải mẫu của danh sách này. Hãy bật danh sách để cài đặt.",
+    "details": "Chi tiết",
+    "why": "Mục này thuộc {list}, một danh sách chưa bật. Có thể cài đặt sau khi bật danh sách.",
+    "switchOn": "Bật danh sách này",
+    "keptBy": "Danh sách {list} do {owner} duy trì.",
+    "unchecked": "MOS không kiểm tra nội dung của nó: người duy trì danh sách quyết định máy chủ của bạn cài gì từ đó.",
+    "newTab": "Mở trong thẻ mới",
+    "nothingOn": "Không có gì trong các danh sách đã bật.",
+    "failed": "Không bật được danh sách, các danh sách của bạn vẫn như cũ.",
+    "notRestored": "Không tải được danh sách và không khôi phục được các danh sách của bạn. Hãy kiểm tra trong Kho.",
+    "unknown": "MOS không trả lời nên không biết danh sách đã được bật hay chưa. Hãy kiểm tra trong Kho."
+  }
 }

@@ -250,6 +250,7 @@
                   />
                 </div>
               </template>
+              <div v-else-if="errorMsg === '' && (otherLists.length || otherPending)" class="text-body-1">{{ t('hubOtherLists.nothingOn') }}</div>
               <div v-else class="d-flex justify-center align-center" style="min-height: 400px">
                 <v-card class="text-center pa-8" style="max-width: 500px; background: transparent; box-shadow: none; border: 2px dashed rgba(var(--v-theme-on-surface), 0.2)">
                   <v-icon size="80" class="d-block mb-4 mx-auto" style="opacity: 0.4">mdi-inbox-multiple-outline</v-icon>
@@ -284,6 +285,41 @@
                     </v-btn>
                   </div>
                 </v-card>
+              </div>
+              <div v-if="errorMsg === '' && (otherLists.length || otherPending)" class="mt-8">
+                <h3 class="text-h6 font-weight-bold">{{ t('hubOtherLists.title', { n: otherLists.length }) }}</h3>
+                <div class="text-body-2 text-medium-emphasis mb-3">{{ t('hubOtherLists.intro') }}</div>
+                <div v-if="otherPending" class="d-flex align-center ga-2 mb-3">
+                  <v-progress-circular indeterminate size="18" width="2" />
+                  <span class="text-body-2">{{ t('hubOtherLists.reading') }}</span>
+                </div>
+                <div class="hub-grid">
+                  <v-card v-for="tpl in otherLists.slice(0, otherShown)" :key="`${tpl.list} ${tpl.type} ${tpl.name}`" @click="openDetails(tpl)" class="pa-0 d-flex flex-column">
+                    <v-card-text class="py-3 px-4 d-flex ga-3" style="flex: 1 1 auto">
+                      <v-icon size="48" color="grey" style="opacity: 0.5">mdi-package-variant</v-icon>
+                      <div style="min-width: 0; flex: 1 1 auto">
+                        <div class="d-flex align-start ga-2">
+                          <div class="font-weight-bold text-truncate flex-grow-1" style="font-size: 1.1rem">{{ tpl.name || $t('unknown') }}</div>
+                          <v-chip size="small" class="flex-shrink-0" style="background: var(--v-theme-primary); color: var(--v-theme-on-primary)">{{ $t(tpl.type) }}</v-chip>
+                        </div>
+                        <div class="text-caption text-medium-emphasis" style="overflow-wrap: anywhere">{{ t('hubOtherLists.list', { list: listName(tpl.list) }) }}</div>
+                        <div class="other-description">{{ tpl.description }}</div>
+                      </div>
+                    </v-card-text>
+                    <v-divider />
+                    <v-card-actions class="px-2 flex-wrap ga-2">
+                      <v-chip size="small" variant="outlined" prepend-icon="mdi-toggle-switch-off-outline" tabindex="0" @click.stop>
+                        {{ t('hubOtherLists.chip') }}
+                        <v-tooltip activator="parent" location="top" max-width="320" open-on-click open-on-focus>{{ t('hubOtherLists.chipHelp') }}</v-tooltip>
+                      </v-chip>
+                      <v-spacer />
+                      <v-btn color="secondary" size="small" prepend-icon="mdi-information-outline">{{ t('hubOtherLists.details') }}</v-btn>
+                    </v-card-actions>
+                  </v-card>
+                </div>
+                <div v-if="otherLists.length > otherShown" class="d-flex justify-center pt-4">
+                  <v-btn variant="outlined" color="primary" @click="otherShown += pageLimit">{{ t('hubOtherLists.more', { n: Math.min(pageLimit, otherLists.length - otherShown) }) }}</v-btn>
+                </div>
               </div>
             </v-container>
             <v-container v-else fluid class="pa-4 d-flex justify-center">
@@ -338,7 +374,7 @@
       <v-card-title class="px-6 pt-6 pb-4">
         <div class="d-flex align-center w-100" style="gap: 16px">
           <div class="d-flex align-center me-4" style="min-width: 60px">
-            <v-img v-if="installDialog.tpl?.icon" :src="installDialog.tpl?.icon" height="60" contain style="max-width: 100%"></v-img>
+            <v-img v-if="installDialog.tpl?.icon && !installDialog.tpl.list" :src="installDialog.tpl?.icon" height="60" contain style="max-width: 100%"></v-img>
             <v-icon v-else size="28" color="on-surface-variant">mdi-package-variant</v-icon>
           </div>
           <div class="flex-grow-1" style="min-width: 0">
@@ -361,6 +397,9 @@
             <div v-if="installDialog.tpl?.description" class="text-body-2 mb-4 pr-8" style="white-space: pre-line">
               {{ installDialog.tpl.description }}
             </div>
+            <v-alert v-if="installDialog.tpl?.list" type="info" variant="tonal" density="compact" class="mb-3">
+              {{ t('hubOtherLists.why', { list: listName(installDialog.tpl.list) }) }}
+            </v-alert>
             <v-list density="compact" lines="one" class="pa-0">
               <v-list-item v-if="installDialog.tpl?.website" :href="installDialog.tpl.website" target="_blank" rel="noopener noreferrer" class="text-truncate" style="text-transform: none">
                 <template #prepend>
@@ -386,7 +425,7 @@
                   {{ installDialog.tpl.repository }}
                 </v-list-item-title>
               </v-list-item>
-              <v-list-item v-if="installDialog.tpl?.type === 'plugin'">
+              <v-list-item v-if="installDialog.tpl?.type === 'plugin' && !installDialog.tpl.list">
                 <v-select v-model="installDialog.release" :items="releasesItems" density="compact" :loading="releasesLoading" label="Release" class="mt-2" clearable></v-select>
               </v-list-item>
               <v-list-item v-if="installDialog.tpl?.readme_url" :href="installDialog.tpl?.readme_url" target="_blank" rel="noopener noreferrer" class="text-truncate" style="text-transform: none">
@@ -445,9 +484,31 @@
         <v-btn color="onPrimary" @click="installDialog.value = false">
           {{ $t('cancel') }}
         </v-btn>
-        <v-btn color="onPrimary" :disabled="installDialog.type === 'plugin' ? !installDialog.release : !mosServices?.docker?.running" :prepend-icon="getInstallDialogIcon()" @click="doDialogInstall()">
+        <v-btn v-if="installDialog.tpl?.list" color="primary" variant="flat" prepend-icon="mdi-source-repository-multiple" @click="askSwitchOn(installDialog.tpl.list)">
+          {{ t('hubOtherLists.switchOn') }}
+        </v-btn>
+        <v-btn v-else color="onPrimary" :disabled="installDialog.type === 'plugin' ? !installDialog.release : !mosServices?.docker?.running" :prepend-icon="getInstallDialogIcon()" @click="doDialogInstall()">
           {{ $t('install') }}
         </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <v-dialog v-model="switchDialog.value" max-width="520" :persistent="switchDialog.busy">
+    <v-card class="pa-0" :title="t('hubOtherLists.switchOn')" prepend-icon="mdi-source-repository-multiple">
+      <v-card-text>
+        <p class="mb-2">{{ t('hubOtherLists.keptBy', { list: listName(switchDialog.list), owner: listOwner(switchDialog.list) }) }}</p>
+        <p class="mb-2" style="overflow-wrap: anywhere">
+          <a :href="switchDialog.list" target="_blank" rel="noopener noreferrer" class="text-primary" :title="t('hubOtherLists.newTab')">{{ switchDialog.list }}</a>
+        </p>
+        <p>{{ t('hubOtherLists.unchecked') }}</p>
+        <v-alert v-if="switchDialog.error" type="error" variant="tonal" density="compact" class="mt-3">{{ switchDialog.error }}</v-alert>
+      </v-card-text>
+      <v-divider />
+      <v-card-actions>
+        <v-spacer />
+        <v-btn color="onPrimary" :disabled="switchDialog.busy" @click="switchDialog.value = false">{{ $t('cancel') }}</v-btn>
+        <v-btn color="primary" variant="flat" :loading="switchDialog.busy" @click="switchOnList()">{{ t('hubOtherLists.switchOn') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -499,7 +560,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, reactive, nextTick, inject, computed } from 'vue';
+import { onMounted, onBeforeUnmount, ref, reactive, nextTick, inject, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useApi } from '@/composables/useApi';
 import { useRouter } from 'vue-router';
@@ -533,6 +594,14 @@ const errorMsg = ref('');
 const releasesItems = ref([]);
 const mosHub = ref([]);
 const mosHubCount = ref(0);
+const otherLists = ref([]);
+const otherPending = ref(false);
+const otherShown = ref(0);
+const switchDialog = reactive({ value: false, list: '', busy: false, error: '' });
+let shownSearch = '';
+let generation = 0;
+let otherTimer = null;
+let left = false;
 const knownRepos = ref([]);
 const selectedKnownRepos = ref([]);
 const knownReposDialog = reactive({
@@ -549,6 +618,12 @@ const pageLimit = computed(() => {
   const entries = parseInt(mosServices.value?.hub?.page_entries, 10);
   return entries > 0 ? entries : 24;
 });
+onBeforeUnmount(() => {
+  left = true;
+  generation++;
+  clearTimeout(otherTimer);
+});
+
 onMounted(async () => {
   if (props.hubType === 'docker') {
     hubTypeSel.value = 'docker';
@@ -569,6 +644,9 @@ onMounted(async () => {
 
 const getMosHub = async (search, limit = pageLimit.value, skip = 0, order = hubOrderSel.value, sort = hubSortingSel.value, type = hubTypeSel.value, category = hubCategoriesSel.value) => {
   hubLoading.value = true;
+  clearTimeout(otherTimer);
+  shownSearch = search || '';
+  const current = ++generation;
   try {
     const baseUrl = __API_BASE_URL__ || window.location.origin;
     const url = new URL('/api/v1/mos/hub/index', baseUrl);
@@ -577,6 +655,7 @@ const getMosHub = async (search, limit = pageLimit.value, skip = 0, order = hubO
     url.searchParams.append('sort', sort);
     url.searchParams.append('limit', limit);
     url.searchParams.append('skip', skip);
+    if (search) url.searchParams.append('other_lists', 'true');
     if (category && category !== 'all') url.searchParams.append('category', category);
     if (type && type !== 'all') url.searchParams.append('type', type);
 
@@ -584,17 +663,114 @@ const getMosHub = async (search, limit = pageLimit.value, skip = 0, order = hubO
       errorLabel: t('could not load templates'),
       showOverlay: false,
     });
+    if (current !== generation) return;
 
     if (result) {
       errorMsg.value = '';
       mosHub.value = result.results || [];
       mosHubCount.value = result.count || 0;
+      otherShown.value = pageLimit.value;
+      showOtherLists(result, url.toString(), current);
     }
   } catch (e) {
+    if (current !== generation) return;
     errorMsg.value = e.message.split('|$|')[1] || t('unknown error');
+    showOtherLists({});
     throw e;
   } finally {
-    hubLoading.value = false;
+    if (current === generation) hubLoading.value = false;
+  }
+};
+
+const showOtherLists = (result, url, current) => {
+  otherLists.value = result.other_lists || [];
+  otherPending.value = result.other_lists_pending === true;
+  if (!otherPending.value) return;
+  otherTimer = setTimeout(async () => {
+    try {
+      const next = await call(url, { errorLabel: t('could not load templates'), showOverlay: false, showError: false });
+      if (current === generation) showOtherLists(next || {}, url, current);
+    } catch (e) {
+      if (current === generation) otherPending.value = false;
+    }
+  }, 3000);
+};
+
+const listParts = (url) => url.replace(/^https?:\/\//i, '').replace(/\/+$/, '').replace(/\.git$/i, '').split('/');
+const listName = (url) => listParts(url).slice(-2).join('/');
+const listOwner = (url) => listParts(url).slice(-2)[0];
+
+const openDetails = (tpl) => {
+  installDialog.tpl = tpl;
+  installDialog.type = tpl.type;
+  installDialog.release = null;
+  installDialog.value = true;
+};
+
+const askSwitchOn = (list) => {
+  Object.assign(switchDialog, { value: true, list, busy: false, error: '' });
+};
+
+const switchOnList = async () => {
+  const list = switchDialog.list;
+  const request = (url, options = {}) => call(url, { errorLabel: t('hubOtherLists.failed'), showOverlay: false, showError: false, ...options });
+  const save = (repositories) => request('/api/v1/mos/hub/repositories', { method: 'POST', body: repositories });
+  const reason = (e) => e.message.split('|$|').pop().trim();
+  const read = () => request('/api/v1/mos/hub/repositories').then((now) => (Array.isArray(now) ? now : null)).catch(() => null);
+  switchDialog.busy = true;
+  switchDialog.error = '';
+  let wasOn = false;
+  try {
+    const before = await request('/api/v1/mos/hub/repositories');
+    if (!Array.isArray(before)) throw new Error(t('unknown error'));
+    wasOn = before.includes(list);
+    if (!wasOn) {
+      try {
+        await save([...before, list]);
+      } catch (e) {
+        const now = await read();
+        if (!now) {
+          switchDialog.error = t('hubOtherLists.unknown');
+          return;
+        }
+        if (!now.includes(list)) throw e;
+      }
+    }
+    let answered = false;
+    try {
+      const result = await request('/api/v1/mos/hub/update', { method: 'POST' });
+      answered = true;
+      const failed = result?.failed?.find((entry) => entry.url === list);
+      if (failed) throw new Error('');
+    } catch (e) {
+      if (wasOn) throw e;
+      try {
+        const now = await request('/api/v1/mos/hub/repositories');
+        await save(now.filter((entry) => entry !== list));
+      } catch (restore) {
+        const now = await read();
+        if (!now || now.includes(list)) {
+          switchDialog.error = t(now ? 'hubOtherLists.notRestored' : 'hubOtherLists.unknown');
+          return;
+        }
+      }
+      if (!answered) {
+        await request('/api/v1/mos/hub/update', { method: 'POST' }).catch(() => {});
+        if (!left) await getMosHub(shownSearch).catch(() => {});
+      }
+      throw e;
+    }
+    if (left) return;
+    switchDialog.value = false;
+    installDialog.value = false;
+    currentPage.value = 1;
+    await getMosHub(shownSearch);
+    await getHubTypes();
+    await getHubCategories();
+  } catch (e) {
+    switchDialog.error = `${t(wasOn ? 'hubOtherLists.notDownloaded' : 'hubOtherLists.failed')} ${reason(e)}`;
+  } finally {
+    switchDialog.busy = false;
   }
 };
 
@@ -607,6 +783,7 @@ const refreshRepositories = async () => {
       successLabel: t('repositories refreshed successfully'),
       showOverlay: false,
     });
+    if (left) return;
     getMosHub(searchOnlineTemplate.value);
   } catch (e) {
   } finally {
@@ -784,6 +961,13 @@ const saveSelectedKnownRepos = () => {
 </script>
 
 <style scoped>
+.other-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
 .hub-grid {
   width: 100%;
   display: grid;

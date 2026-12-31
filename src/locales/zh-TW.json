@@ -1889,5 +1889,25 @@
   "or add more repositories to expand your selection": "或新增更多儲存庫，以增加可選項目",
   "manage repositories": "管理儲存庫",
   "spaces in the container name are removed automatically": "容器名稱中的空格會被自動移除",
-  "items selected": "項已選擇"
+  "items selected": "項已選擇",
+  "hubOtherLists": {
+    "notDownloaded": "該清單已在你的儲存庫中，但無法下載。",
+    "title": "未啟用清單中的結果（{n}）",
+    "intro": "在未啟用的已知清單中找到。開啟項目即可檢視並啟用其清單。",
+    "reading": "仍在讀取未啟用的清單…",
+    "more": "再顯示 {n} 項",
+    "list": "清單：{list}",
+    "chip": "清單未啟用",
+    "chipHelp": "暫時無法安裝：MOS 尚未下載此清單的範本。啟用該清單後即可安裝。",
+    "details": "詳細資料",
+    "why": "此項目來自未啟用的清單 {list}。啟用該清單後才能安裝。",
+    "switchOn": "啟用此清單",
+    "keptBy": "清單 {list} 由 {owner} 維護。",
+    "unchecked": "MOS 不檢查其內容：清單維護者決定您的伺服器從中安裝什麼。",
+    "newTab": "在新分頁中開啟",
+    "nothingOn": "已啟用的清單中沒有結果。",
+    "failed": "無法啟用該清單，您的清單維持不變。",
+    "notRestored": "無法下載該清單，且無法還原您的清單。請在儲存庫中檢查。",
+    "unknown": "MOS 沒有回應，因此不知道該清單是否已啟用。請在儲存庫中檢查。"
+  }
 }

@@ -1912,5 +1912,25 @@
   "connection error": "Verbindungsfehler",
   "items selected": "Elemente ausgewählt",
   "frozen": "Eingefroren",
-  "no vms found": "Keine VMs gefunden"
+  "no vms found": "Keine VMs gefunden",
+  "hubOtherLists": {
+    "notDownloaded": "Die Liste steht in deinen Repositories, konnte aber nicht heruntergeladen werden.",
+    "title": "In nicht aktivierten Listen ({n})",
+    "intro": "In bekannten Listen gefunden, die nicht aktiviert sind. Öffne einen Eintrag, um ihn zu sehen und seine Liste zu aktivieren.",
+    "reading": "Die nicht aktivierten Listen werden noch gelesen…",
+    "more": "{n} weitere anzeigen",
+    "list": "Liste: {list}",
+    "chip": "Liste nicht aktiviert",
+    "chipHelp": "Noch nicht installierbar: MOS hat die Vorlagen dieser Liste nicht heruntergeladen. Aktiviere die Liste, um den Eintrag zu installieren.",
+    "details": "Details",
+    "why": "Dieser Eintrag stammt aus {list}, einer nicht aktivierten Liste. Er kann installiert werden, sobald die Liste aktiviert ist.",
+    "switchOn": "Diese Liste aktivieren",
+    "keptBy": "Die Liste {list} wird von {owner} geführt.",
+    "unchecked": "MOS prüft ihren Inhalt nicht: Wer die Liste führt, entscheidet, was dein Server daraus installiert.",
+    "newTab": "Öffnet in einem neuen Tab",
+    "nothingOn": "Nichts in den aktivierten Listen.",
+    "failed": "Die Liste konnte nicht aktiviert werden, deine Listen sind unverändert.",
+    "notRestored": "Die Liste konnte nicht heruntergeladen werden und deine Listen konnten nicht wiederhergestellt werden. Prüfe sie unter Repositories.",
+    "unknown": "MOS hat nicht geantwortet, daher ist nicht bekannt, ob die Liste aktiviert wurde. Prüfe es unter Repositories."
+  }
 }
