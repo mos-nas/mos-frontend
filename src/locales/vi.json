@@ -1911,5 +1911,10 @@
   "connection error": "Lỗi kết nối",
   "items selected": "mục đã chọn",
   "vi": "Tiếng Việt",
-  "support": "Hỗ trợ"
+  "support": "Hỗ trợ",
+  "you are leaving mos": "Bạn đang rời khỏi MOS",
+  "this link opens a website outside your network, which will see your ip address": "Liên kết này mở một trang web bên ngoài mạng của bạn, trang đó sẽ thấy địa chỉ IP của bạn.",
+  "always open links to this website without asking": "Luôn mở liên kết đến {host} mà không hỏi",
+  "opened without asking in this browser": "Được mở mà không hỏi (trong trình duyệt này)",
+  "open website": "Mở trang web"
 }

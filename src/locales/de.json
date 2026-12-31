@@ -1913,5 +1913,10 @@
   "items selected": "Elemente ausgewählt",
   "frozen": "Eingefroren",
   "no vms found": "Keine VMs gefunden",
-  "support": "Support"
+  "support": "Support",
+  "you are leaving mos": "Sie verlassen MOS",
+  "this link opens a website outside your network, which will see your ip address": "Dieser Link öffnet eine Webseite außerhalb Ihres Netzwerks, die Ihre IP-Adresse sieht.",
+  "always open links to this website without asking": "Links zu {host} immer ohne Nachfrage öffnen",
+  "opened without asking in this browser": "Ohne Nachfrage geöffnet (in diesem Browser)",
+  "open website": "Webseite öffnen"
 }

@@ -1716,5 +1716,10 @@
   "manage repositories": "Gérer les référentiels",
   "spaces in the container name are removed automatically": "Spaces in the container name are removed automatically",
   "items selected": "éléments sélectionnés",
-  "support": "Support"
+  "support": "Support",
+  "you are leaving mos": "Vous quittez MOS",
+  "this link opens a website outside your network, which will see your ip address": "Ce lien ouvre un site web hors de votre réseau, qui verra votre adresse IP.",
+  "always open links to this website without asking": "Toujours ouvrir les liens vers {host} sans demander",
+  "opened without asking in this browser": "Ouverts sans demander (dans ce navigateur)",
+  "open website": "Ouvrir le site web"
 }

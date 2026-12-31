@@ -1890,5 +1890,10 @@
   "manage repositories": "管理儲存庫",
   "spaces in the container name are removed automatically": "容器名稱中的空格會被自動移除",
   "items selected": "項已選擇",
-  "support": "支援"
+  "support": "支援",
+  "you are leaving mos": "您即將離開 MOS",
+  "this link opens a website outside your network, which will see your ip address": "此連結將開啟您網路之外的網站，該網站會看到您的 IP 位址。",
+  "always open links to this website without asking": "一律直接開啟指向 {host} 的連結，不再詢問",
+  "opened without asking in this browser": "無需詢問即可開啟（在此瀏覽器中）",
+  "open website": "開啟網站"
 }

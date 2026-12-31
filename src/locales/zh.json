@@ -1887,5 +1887,10 @@
   "manage repositories": "管理存储库",
   "spaces in the container name are removed automatically": "容器名称中的空格会被自动删除",
   "items selected": "项已选择",
-  "support": "支持"
+  "support": "支持",
+  "you are leaving mos": "您即将离开 MOS",
+  "this link opens a website outside your network, which will see your ip address": "此链接将打开您网络之外的网站，该网站会看到您的 IP 地址。",
+  "always open links to this website without asking": "始终直接打开指向 {host} 的链接，不再询问",
+  "opened without asking in this browser": "无需询问即可打开（在此浏览器中）",
+  "open website": "打开网站"
 }

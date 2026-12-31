@@ -1917,5 +1917,10 @@
   "items selected": "items selected",
   "frozen": "Frozen",
   "no vms found": "No VMs found",
-  "support": "Support"
+  "support": "Support",
+  "you are leaving mos": "You are leaving MOS",
+  "this link opens a website outside your network, which will see your ip address": "This link opens a website outside your network, which will see your IP address.",
+  "always open links to this website without asking": "Always open links to {host} without asking",
+  "opened without asking in this browser": "Opened without asking (in this browser)",
+  "open website": "Open website"
 }
