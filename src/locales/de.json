@@ -1912,5 +1912,6 @@
   "connection error": "Verbindungsfehler",
   "items selected": "Elemente ausgewählt",
   "frozen": "Eingefroren",
-  "no vms found": "Keine VMs gefunden"
+  "no vms found": "Keine VMs gefunden",
+  "support": "Support"
 }

@@ -1886,5 +1886,6 @@
   "or add more repositories to expand your selection": "或添加更多存储库以扩大您的选择",
   "manage repositories": "管理存储库",
   "spaces in the container name are removed automatically": "容器名称中的空格会被自动删除",
-  "items selected": "项已选择"
+  "items selected": "项已选择",
+  "support": "支持"
 }
