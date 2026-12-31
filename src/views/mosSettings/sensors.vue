@@ -100,6 +100,7 @@
     <v-card class="pa-0">
       <v-card-title>{{ $t('create sensor') }}</v-card-title>
       <v-card-text>
+        <sensorSuggestions @listed="(count) => (listedSuggestions = count)" @ticked="(count) => (tickedSuggestions = count)" @added="onSuggestionsAdded" />
         <v-row>
           <v-col cols="12" md="6">
             <v-form>
@@ -160,9 +161,9 @@
         </v-row>
       </v-card-text>
       <v-divider />
-      <v-card-actions style="position: sticky; bottom: 0; z-index: 2; background: var(--v-theme-surface, #fff);">
+      <v-card-actions :style="`position: sticky; bottom: 0; z-index: 2; background: ${listedSuggestions ? 'rgb(var(--v-theme-surface))' : 'var(--v-theme-surface, #fff)'};`">
         <v-btn @click="createSensorDialog.value = false" color="onPrimary">{{ $t('cancel') }}</v-btn>
-        <v-btn @click="createSensor()" color="onPrimary">{{ $t('create') }}</v-btn>
+        <v-btn @click="createSensor()" color="onPrimary" :disabled="onlySuggestionsTicked">{{ $t('create') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -271,6 +272,7 @@ import { onMounted, ref, computed } from 'vue';
 import { showSnackbarError, showSnackbarSuccess } from '@/composables/snackbar';
 import { useI18n } from 'vue-i18n';
 import { useOverlay } from '@/composables/useOverlay';
+import sensorSuggestions from '@/components/sensorSuggestions.vue';
 
 const emit = defineEmits(['refresh-drawer', 'refresh-notifications-badge']);
 const { overlay } = useOverlay();
@@ -320,6 +322,18 @@ const editSensorDialog = ref({
   divisor: null,
   enabled: true,
 });
+
+const tickedSuggestions = ref(0);
+const listedSuggestions = ref(0);
+const onlySuggestionsTicked = computed(() => {
+  const { name, type, subtype, source, unit } = createSensorDialog.value;
+  return tickedSuggestions.value > 0 && ![name, type, subtype, source, unit].some(Boolean);
+});
+
+const onSuggestionsAdded = async (all) => {
+  if (all) createSensorDialog.value.value = false;
+  await getSensors();
+};
 
 const viewSettingsDialog = ref(false);
 const viewSettings = ref({
