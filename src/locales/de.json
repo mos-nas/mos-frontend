@@ -1913,10 +1913,5 @@
   "items selected": "Elemente ausgewählt",
   "frozen": "Eingefroren",
   "no vms found": "Keine VMs gefunden",
-  "support": "Support",
-  "you are leaving mos": "Du verlässt MOS",
-  "this link leads outside your known networks, the website will see your ip address": "Dieser Link führt aus deinen bekannten Netzwerken heraus. Die Webseite sieht deine IP-Adresse.",
-  "trust this website from now on": "{host} ab jetzt vertrauen",
-  "trusted websites in this browser": "Vertrauenswürdige Webseiten (in diesem Browser)",
-  "open website": "Webseite öffnen"
+  "support": "Support"
 }

@@ -1808,10 +1808,5 @@
   "manage repositories": "Gestionar repositorios",
   "spaces in the container name are removed automatically": "Spaces in the container name are removed automatically",
   "items selected": "elementos seleccionados",
-  "support": "Soporte",
-  "you are leaving mos": "Estás saliendo de MOS",
-  "this link leads outside your known networks, the website will see your ip address": "Este enlace lleva fuera de tus redes conocidas. El sitio web verá tu dirección IP.",
-  "trust this website from now on": "Confiar en {host} a partir de ahora",
-  "trusted websites in this browser": "Sitios web de confianza (en este navegador)",
-  "open website": "Abrir sitio web"
+  "support": "Soporte"
 }
