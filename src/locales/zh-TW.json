@@ -1892,8 +1892,8 @@
   "items selected": "項已選擇",
   "support": "支援",
   "you are leaving mos": "您即將離開 MOS",
-  "this link opens a website outside your network, which will see your ip address": "此連結將開啟您網路之外的網站，該網站會看到您的 IP 位址。",
-  "always open links to this website without asking": "一律直接開啟指向 {host} 的連結，不再詢問",
-  "opened without asking in this browser": "無需詢問即可開啟（在此瀏覽器中）",
+  "this link leads outside your known networks, the website will see your ip address": "此連結指向您已知網路之外。該網站會看到您的 IP 位址。",
+  "trust this website from now on": "從現在起信任 {host}",
+  "trusted websites in this browser": "受信任的網站（在此瀏覽器中）",
   "open website": "開啟網站"
 }

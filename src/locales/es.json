@@ -1809,9 +1809,9 @@
   "spaces in the container name are removed automatically": "Spaces in the container name are removed automatically",
   "items selected": "elementos seleccionados",
   "support": "Soporte",
-  "you are leaving mos": "Está saliendo de MOS",
-  "this link opens a website outside your network, which will see your ip address": "Este enlace abre un sitio web fuera de su red, que verá su dirección IP.",
-  "always open links to this website without asking": "Abrir siempre los enlaces a {host} sin preguntar",
-  "opened without asking in this browser": "Se abren sin preguntar (en este navegador)",
+  "you are leaving mos": "Estás saliendo de MOS",
+  "this link leads outside your known networks, the website will see your ip address": "Este enlace lleva fuera de tus redes conocidas. El sitio web verá tu dirección IP.",
+  "trust this website from now on": "Confiar en {host} a partir de ahora",
+  "trusted websites in this browser": "Sitios web de confianza (en este navegador)",
   "open website": "Abrir sitio web"
 }

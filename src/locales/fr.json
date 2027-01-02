@@ -1718,8 +1718,8 @@
   "items selected": "éléments sélectionnés",
   "support": "Support",
   "you are leaving mos": "Vous quittez MOS",
-  "this link opens a website outside your network, which will see your ip address": "Ce lien ouvre un site web hors de votre réseau, qui verra votre adresse IP.",
-  "always open links to this website without asking": "Toujours ouvrir les liens vers {host} sans demander",
-  "opened without asking in this browser": "Ouverts sans demander (dans ce navigateur)",
+  "this link leads outside your known networks, the website will see your ip address": "Ce lien mène hors de vos réseaux connus. Le site web verra votre adresse IP.",
+  "trust this website from now on": "Faire confiance à {host} désormais",
+  "trusted websites in this browser": "Sites web de confiance (dans ce navigateur)",
   "open website": "Ouvrir le site web"
 }

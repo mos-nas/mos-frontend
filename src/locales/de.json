@@ -1914,9 +1914,9 @@
   "frozen": "Eingefroren",
   "no vms found": "Keine VMs gefunden",
   "support": "Support",
-  "you are leaving mos": "Sie verlassen MOS",
-  "this link opens a website outside your network, which will see your ip address": "Dieser Link öffnet eine Webseite außerhalb Ihres Netzwerks, die Ihre IP-Adresse sieht.",
-  "always open links to this website without asking": "Links zu {host} immer ohne Nachfrage öffnen",
-  "opened without asking in this browser": "Ohne Nachfrage geöffnet (in diesem Browser)",
+  "you are leaving mos": "Du verlässt MOS",
+  "this link leads outside your known networks, the website will see your ip address": "Dieser Link führt aus deinen bekannten Netzwerken heraus. Die Webseite sieht deine IP-Adresse.",
+  "trust this website from now on": "{host} ab jetzt vertrauen",
+  "trusted websites in this browser": "Vertrauenswürdige Webseiten (in diesem Browser)",
   "open website": "Webseite öffnen"
 }

@@ -2,12 +2,12 @@
   <v-dialog v-model="dialog" max-width="520" :aria-label="$t('you are leaving mos')">
     <v-card class="pa-0" :title="$t('you are leaving mos')" prepend-icon="mdi-open-in-new">
       <v-card-text>
-        <div class="mb-3">{{ $t('this link opens a website outside your network, which will see your ip address') }}</div>
+        <div class="mb-3">{{ $t('this link leads outside your known networks, the website will see your ip address') }}</div>
         <div class="font-weight-bold">{{ host }}</div>
         <div class="text-body-2 text-medium-emphasis" style="overflow-wrap: anywhere">{{ url }}</div>
-        <v-checkbox v-model="always" :label="$t('always open links to this website without asking', { host })" density="compact" hide-details class="mt-3" />
+        <v-checkbox v-model="always" :label="$t('trust this website from now on', { host })" density="compact" hide-details class="mt-3" />
         <div v-if="trusted.length" class="mt-4">
-          <div class="text-body-2 text-medium-emphasis mb-2">{{ $t('opened without asking in this browser') }}</div>
+          <div class="text-body-2 text-medium-emphasis mb-2">{{ $t('trusted websites in this browser') }}</div>
           <v-chip v-for="site in trusted" :key="site" size="small" class="mr-2 mb-2" closable :close-label="`${$t('remove')} ${site}`" @click:close="setTrusted(site, false)">
             {{ site }}
           </v-chip>
@@ -54,17 +54,20 @@ const setTrusted = (site, trust) => {
   trusted.value = load();
 };
 
-const isLocal = (name) =>
+const tailnet = window.location.hostname.match(/\.[^.]+\.ts\.net$/)?.[0];
+
+const isKnown = (name) =>
   name === window.location.hostname ||
   (!name.includes('.') && !name.includes(':')) ||
-  /\.(local|lan|internal|home\.arpa)$/.test(name) ||
-  /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+$/.test(name) ||
+  /(^|\.)(local|lan|internal|home\.arpa|fritz\.box)$/.test(name) ||
+  (tailnet && name.endsWith(tailnet)) ||
+  /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)[\d.]+$/.test(name) ||
   /^\[(::1\]|f[cd]|fe[89ab])/.test(name);
 
 const onClick = (event) => {
   if (event.defaultPrevented || event.button > 1) return;
   const link = event.composedPath().find((element) => element.tagName === 'A' && element.href);
-  if (!link || !/^https?:$/.test(link.protocol) || isLocal(link.hostname)) return;
+  if (!link || !/^https?:$/.test(link.protocol) || isKnown(link.hostname)) return;
   trusted.value = load();
   if (trusted.value.includes(link.hostname)) return;
   event.preventDefault();

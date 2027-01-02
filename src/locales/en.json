@@ -1919,8 +1919,8 @@
   "no vms found": "No VMs found",
   "support": "Support",
   "you are leaving mos": "You are leaving MOS",
-  "this link opens a website outside your network, which will see your ip address": "This link opens a website outside your network, which will see your IP address.",
-  "always open links to this website without asking": "Always open links to {host} without asking",
-  "opened without asking in this browser": "Opened without asking (in this browser)",
+  "this link leads outside your known networks, the website will see your ip address": "This link leads outside your known networks. The website will see your IP address.",
+  "trust this website from now on": "Trust {host} from now on",
+  "trusted websites in this browser": "Trusted websites (in this browser)",
   "open website": "Open website"
 }
