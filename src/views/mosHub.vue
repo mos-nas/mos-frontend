@@ -370,6 +370,14 @@
                   {{ $t('webpage') }}
                 </v-list-item-title>
               </v-list-item>
+              <v-list-item v-if="installDialog.tpl?.support" :href="installDialog.tpl.support" target="_blank" rel="noopener noreferrer" class="text-truncate" style="text-transform: none">
+                <template #prepend>
+                  <v-icon>mdi-lifebuoy</v-icon>
+                </template>
+                <v-list-item-title class="text-truncate">
+                  {{ $t('support') }}
+                </v-list-item-title>
+              </v-list-item>
               <v-list-item v-if="installDialog.tpl?.donate" :href="installDialog.tpl.donate" target="_blank" rel="noopener noreferrer" class="text-truncate" style="text-transform: none">
                 <template #prepend>
                   <v-icon>mdi-gift</v-icon>

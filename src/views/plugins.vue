@@ -59,6 +59,9 @@
                       <v-btn color="red" variant="text" icon size="small" @click.stop="openDeleteDialog(plugin)">
                         <v-icon>mdi-delete</v-icon>
                       </v-btn>
+                      <v-btn color="secondary" variant="text" icon size="small" :title="$t('details')" :aria-label="$t('details')" @click.stop="openDetailsDialog(plugin)">
+                        <v-icon>mdi-information-outline</v-icon>
+                      </v-btn>
                       <v-spacer />
                       <v-btn v-if="plugin.update_available" color="secondary" prepend-icon="mdi-update" size="small" @click.stop="updatePlugin(plugin)">
                         {{ $t('update') }}
@@ -90,6 +93,27 @@
       </v-container>
     </v-container>
   </v-container>
+
+  <v-dialog v-model="detailsDialog.value" max-width="600" scrollable :aria-label="$t('details')">
+    <v-card v-if="detailsDialog.plugin" class="pa-0" :title="pluginTitle(detailsDialog.plugin)" :subtitle="detailsDialog.plugin.version ? `v${detailsDialog.plugin.version}` : ''">
+      <v-divider />
+      <v-card-text>
+        <div class="text-body-2 mb-4" style="white-space: pre-line">{{ pluginDescription(detailsDialog.plugin) }}</div>
+        <div v-for="row in detailRows(detailsDialog.plugin)" :key="row.label" class="d-flex justify-space-between text-body-2 mb-2" style="gap: 12px">
+          <span class="text-medium-emphasis">{{ $t(row.label) }}</span>
+          <span class="font-weight-medium text-right" style="overflow-wrap: anywhere">{{ row.value }}</span>
+        </div>
+        <v-list density="compact" class="pa-0">
+          <v-list-item v-for="link in detailLinks(detailsDialog.plugin)" :key="link.label" :href="link.url" :prepend-icon="link.icon" :title="$t(link.label)" :subtitle="link.url" target="_blank" rel="noopener noreferrer" />
+        </v-list>
+      </v-card-text>
+      <v-divider />
+      <v-card-actions>
+        <v-spacer />
+        <v-btn color="onPrimary" @click="detailsDialog.value = false">{{ $t('close') }}</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 
   <v-dialog v-model="deleteDialog.value" max-width="500">
     <v-card class="pa-0">
@@ -156,6 +180,11 @@ const deleteDialog = reactive({
   plugin: null,
 });
 
+const detailsDialog = reactive({
+  value: false,
+  plugin: null,
+});
+
 const pluginLocaleKey = (plugin, key) => `plugin_${plugin.name.replace(/-/g, '_')}.${key}`;
 
 const pluginTitle = (plugin) => {
@@ -196,6 +225,26 @@ const openPlugin = (plugin) => {
   const route = getPluginRoute(plugin);
   router.push(route);
 };
+
+const openDetailsDialog = (plugin) => {
+  detailsDialog.plugin = plugin;
+  detailsDialog.value = true;
+};
+
+const detailRows = (plugin) =>
+  [
+    { label: 'maintainer', value: plugin.author },
+    { label: 'installed', value: plugin.installed_at && new Date(plugin.installed_at).toLocaleString() },
+    { label: 'updated', value: plugin.updated_at && new Date(plugin.updated_at).toLocaleString() },
+  ].filter((row) => row.value);
+
+const detailLinks = (plugin) =>
+  [
+    { label: 'support', url: plugin.support, icon: 'mdi-lifebuoy' },
+    { label: 'webpage', url: plugin.homepage, icon: 'mdi-web' },
+    { label: 'repository', url: plugin.repository, icon: 'mdi-source-repository' },
+    { label: 'donate', url: plugin.donate, icon: 'mdi-gift' },
+  ].filter((link) => /^https?:\/\//.test(link.url || ''));
 
 const openDeleteDialog = (plugin) => {
   deleteDialog.value = true;
