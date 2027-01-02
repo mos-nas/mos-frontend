@@ -1716,5 +1716,10 @@
   "manage repositories": "Gérer les référentiels",
   "spaces in the container name are removed automatically": "Spaces in the container name are removed automatically",
   "items selected": "éléments sélectionnés",
-  "support": "Support"
+  "support": "Support",
+  "you are leaving mos": "Vous quittez MOS",
+  "this link leads outside your known networks, the website will see your ip address": "Ce lien mène hors de vos réseaux connus. Le site web verra votre adresse IP.",
+  "trust this website from now on": "Faire confiance à {host} désormais",
+  "trusted websites in this browser": "Sites web de confiance (dans ce navigateur)",
+  "open website": "Ouvrir le site web"
 }

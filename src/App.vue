@@ -13,6 +13,7 @@
     <v-overlay :model-value="overlay" persistent class="align-center justify-center">
       <v-progress-circular color="onPrimary" size="64" indeterminate></v-progress-circular>
     </v-overlay>
+    <external-link-dialog />
   </v-app>
 
   <Toaster id="top-toaster" position="top-center" :richColors="true" :theme="toasterTheme" :expand="true" :visibleToasts="3" :offset="16" />
@@ -26,6 +27,7 @@ import { useTheme as useVuetifyTheme } from 'vuetify';
 import { useI18n } from 'vue-i18n';
 import { Toaster } from 'vue-sonner';
 import AppShell from './layouts/AppShell.vue';
+import ExternalLinkDialog from './components/externalLinkDialog.vue';
 import { useAuth } from './composables/useAuth';
 import { useAppearance } from './composables/useAppearance';
 import { useServerInfo } from './composables/useServerInfo';

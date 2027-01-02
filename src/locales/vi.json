@@ -1911,5 +1911,10 @@
   "connection error": "Lỗi kết nối",
   "items selected": "mục đã chọn",
   "vi": "Tiếng Việt",
-  "support": "Hỗ trợ"
+  "support": "Hỗ trợ",
+  "you are leaving mos": "Bạn đang rời khỏi MOS",
+  "this link leads outside your known networks, the website will see your ip address": "Liên kết này dẫn ra ngoài các mạng đã biết của bạn. Trang web sẽ thấy địa chỉ IP của bạn.",
+  "trust this website from now on": "Tin cậy {host} từ bây giờ",
+  "trusted websites in this browser": "Các trang web tin cậy (trong trình duyệt này)",
+  "open website": "Mở trang web"
 }
